@@ -1032,3 +1032,86 @@ select.form-control::-ms-expand { display: none; }
 .select2-container--default .select2-selection--single .select2-selection__arrow b { display: none; }
 .select2-container--default .select2-selection--single .select2-selection__arrow { top: 0; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6673' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / 12px 12px; }
 .select2-container--open .select2-selection--single .select2-selection__arrow { transform: rotate(180deg); }
+
+/* ======================================================================
+   Fiche patient : frise des rendez-vous aux couleurs du site
+   ====================================================================== */
+:root { --cd-color-1: #15202b; --cd-color-2: #0b6a8f; --cd-color-3: #ffffff; --cd-color-3-l: 100%; }
+.js .cd-h-timeline__container { max-width: none; margin: 0 56px 0 0; height: 92px; }
+.js .cd-h-timeline__dates { margin: 0 46px; }
+.js .cd-h-timeline__dates::before { background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0)); }
+.js .cd-h-timeline__dates::after { background: linear-gradient(to left, #fff, rgba(255, 255, 255, 0)); }
+.js .cd-h-timeline__line { background-color: var(--line); top: 51px; height: 2px; }
+.js .cd-h-timeline__filling-line { background-color: var(--brand); }
+.js .cd-h-timeline__date { font-size: 12.5px; font-weight: 600; color: var(--ink-2); padding-bottom: 22px; }
+.js .cd-h-timeline__date::after { width: 26px; height: 26px; bottom: -13px; border-width: 2px; border-color: var(--field); background-color: #fff; }
+.js .cd-h-timeline__date:hover::after { background-color: var(--brand-tint); border-color: var(--brand); }
+.js .cd-h-timeline__date--selected { color: var(--ink); }
+.js .cd-h-timeline__date--selected::after { box-shadow: 0 0 0 4px var(--brand-tint); }
+.js .cd-h-timeline__navigation, .cd-h-timeline .new { width: 36px; height: 36px; border: 1px solid var(--field); background-color: #fff; border-radius: 10px; box-shadow: none; transition: background .15s, border-color .15s; }
+.js .cd-h-timeline__navigation::after { width: 9px; height: 9px; background: none; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: translate(-70%, -50%) rotate(-45deg); }
+.js .cd-h-timeline__navigation:hover { background-color: var(--hover-tint); border-color: #b9c3cc; }
+.js .cd-h-timeline__navigation--inactive, .js .cd-h-timeline__navigation--inactive:hover { opacity: .45; background-color: #fff; border-color: var(--field); }
+.cd-h-timeline .new { right: -48px; background: var(--brand); border-color: var(--brand); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.cd-h-timeline .new:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+.cd-h-timeline .new .glyphicon { color: #fff; top: 0; font-size: 13px; }
+.events-content, .cd-h-timeline__events { background: transparent; }
+.js .cd-h-timeline__event-date::before { content: none; }
+
+/* ======================================================================
+   Diagnostic éducatif (formulaire et synthèse)
+   ====================================================================== */
+.de-form, .de-view { counter-reset: dequestion; padding: 6px 24px 24px; }
+.de-form > form > h2, .de-view > h2 { counter-increment: dequestion; display: flex; align-items: center; gap: 12px; margin: 30px 0 4px; padding-top: 24px; border-top: 1px solid var(--line); font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--ink); }
+.de-form > form > h2::before, .de-view > h2::before { content: counter(dequestion); width: 30px; height: 30px; border-radius: 9px; background: var(--brand-tint); color: var(--brand-dark); font-family: var(--font); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.de-form > form > h3, .de-view > h3 { margin: 18px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.de-form .separator, .de-view .separator { margin: 18px 0 8px; padding: 0; border: 0; }
+.de-form .separator-text, .de-view .separator-text { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+/* Lignes du formulaire : interrupteur « dans la synthèse » + champ */
+.rapatrier__container { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 0 4px; padding: 6px 0; }
+.rapatrier__container:has(input[type="hidden"]) { display: none; }
+.rapatrier__container .switch { margin: 30px 0 0; }
+.rapatrier__container .form-group { margin: 0; }
+.rapatrier__container .form-group > label { display: block; margin-bottom: 6px; }
+.rapatrier__container select.form-control { max-width: 480px; }
+.rapatrier__container textarea.form-control { height: auto; min-height: 64px; }
+.de-form .radio-row { display: inline-flex; margin: 0 6px 6px 0; }
+.de-form .radio-container { margin: 0; }
+.de-form .radio-row [type="checkbox"]:not(:checked) + label, .de-form .radio-row [type="checkbox"]:checked + label { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 34px; border: 1px solid var(--field); border-radius: 10px; background: #fff; font-size: 13.5px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .15s, border-color .15s; }
+.de-form .radio-row [type="checkbox"]:checked + label { background: var(--brand-tint); border-color: #9cc9dd; color: var(--brand-dark); }
+.de-form .radio-row [type="checkbox"] + label:before { left: 11px !important; top: 50% !important; transform: translateY(-50%); }
+.de-form .radio-row [type="checkbox"] + label em { font-style: normal; }
+.de-form__actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.de-form__actions .form-group { margin: 0; }
+
+/* Synthèse : libellé à gauche, valeur à droite */
+.de-view .field { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line-3); font-size: 14px; color: var(--ink); white-space: pre-line; }
+.de-view .field strong { font-weight: 500; color: var(--muted); white-space: normal; }
+.de-view .field.is-empty::after { content: "Non renseigné"; color: #8a949e; font-style: italic; }
+.de-view > .row .field { border-bottom: 0; padding-top: 14px; }
+@media (max-width: 700px) { .de-view .field { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ======================================================================
+   Statistiques
+   ====================================================================== */
+.aspect-content { height: auto; min-height: 60px; padding: 0 60px 0 20px; display: flex; align-items: center; }
+.aspect-content::before { content: none; }
+.aspect-content::after { right: 20px; top: 0; }
+.aspect-info { width: auto; flex: 1; }
+.aspect-info::before { content: none; }
+.aspect-name { margin: 0; font-family: var(--font); font-size: 15px; font-weight: 600; color: var(--ink); }
+.aspect-input:checked ~ .aspect-content .aspect-name { color: var(--brand-dark); }
+.aspect-input:checked ~ .aspect-content { border-bottom: 1px solid var(--line-2); }
+.aspect-tab-content { background: #fff; font-size: 14px; text-align: left; }
+.stats-wrapper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 16px 18px 18px !important; }
+@media (max-width: 1100px) { .stats-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stats-wrapper > .stats { width: auto; padding: 0; }
+.stats-wrapper > .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); }
+.stats-number { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1.1; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+.stats-text { font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.stats-wrapper[style] { display: block; padding: 16px 18px 18px !important; }
+.table .stat-cell, .table .stat-cell-label { font-variant-numeric: tabular-nums; }
+.btn-container #update { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-container #update:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+.cd-h-timeline .new { padding: 0; line-height: 0; text-indent: 0; overflow: hidden; } .cd-h-timeline .new .glyphicon { position: static; line-height: 1; }
