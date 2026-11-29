@@ -8,7 +8,7 @@
 
 {% macro slot(slot) %}
     {% set catLabels = {'consultation': 'Consultation', 'entretien': 'Entretien', 'coaching': 'Coaching PRM', 'atelier': 'Atelier', 'educative': 'Semaine éd.'} %}
-    <li class="slot cat--{{ slot.categorie|lower }}" data-id={{ slot.id }} data-color="
+    <li class="slot cat--{{ slot.categorie|lower }}" title="{{ slot.heureDebut|date('H:i') }}–{{ slot.heureFin|date('H:i') }} · {{ catLabels[slot.categorie|lower]|default(slot.categorie) }}{{ slot.thematique ? ' · ' ~ slot.thematique }}{{ slot.type ? ' (' ~ slot.type ~ ')' }}{{ slot.soignant ? ' · ' ~ slot.soignant }}{{ slot.location ? ' · ' ~ slot.location }}{{ slot.place ? ' · ' ~ slot.place ~ ' pl.' }}" data-id={{ slot.id }} data-color="
         {% if slot.categorie|lower == 'atelier' %}chocolate
         {% elseif slot.categorie|lower == 'entretien' %}rebeccapurple
         {% elseif slot.categorie|lower == 'consultation' %}seagreen
@@ -18,16 +18,10 @@
     ">
         <button type="button" class="btn-delete" aria-label="Supprimer ce créneau" title="Supprimer ce créneau"><span class="glyphicon glyphicon-remove"></span></button>
         <button type="button" class="duplicate-btn" aria-label="Dupliquer ce créneau" title="Dupliquer ce créneau"><span class="glyphicon glyphicon-duplicate"></span></button>
-        <div class="slot__top"><span class="horaire">{{ slot.heureDebut|date("H:i") }} - {{ slot.heureFin|date("H:i") }}</span><span class="slot__cat"><i></i>{{ catLabels[slot.categorie|lower]|default(slot.categorie) }}</span></div>
-        <div class="thematique">
-            {{ slot.thematique }}
-            {% if slot.type %}| {{ slot.type }}{% endif %}</div>
-        <div class="details">
-            {% if slot.soignant %}avec&nbsp; <span>{{ slot.soignant }}</span>{% endif %}
-            &nbsp;
-            {% if slot.location %}en&nbsp; <span>{{ slot.location }}</span>{% endif %}
-            {% if slot.place %}&nbsp;· {{ slot.place }} pl.{% endif %}
-        </div>
+        {% set meta = [slot.soignant ? slot.soignant ~ '' : null, slot.location]|filter(v => v) %}
+        <div class="slot__head"><span class="slot__them">{{ slot.thematique ?: catLabels[slot.categorie|lower]|default(slot.categorie) }}</span>{% if slot.type %}<span class="slot__type">{{ slot.type }}</span>{% endif %}</div>
+        <div class="slot__line"><span class="horaire">{{ slot.heureDebut|date("H:i") }}<span class="horaire__end"> - {{ slot.heureFin|date("H:i") }}</span></span>{% if slot.place %}<span class="slot__places">{{ slot.place }} pl.</span>{% endif %}</div>
+        {% if meta is not empty %}<div class="slot__meta">{{ meta|join(' · ') }}</div>{% endif %}
     </li>
 {% endmacro %}
 {% import _self as macros %}
@@ -989,16 +983,12 @@
                 <li class="slot cat--` + escapeHtml(data.categorie.toLowerCase()) + `" data-id="` + escapeHtml(data.id) + `" data-color="` + color + `">
                     <button type="button" class="btn-delete" aria-label="Supprimer ce créneau" title="Supprimer ce créneau"><span class="glyphicon glyphicon-remove"></span></button>
                     <button type="button" class="duplicate-btn" aria-label="Dupliquer ce créneau" title="Dupliquer ce créneau"><span class="glyphicon glyphicon-duplicate"></span></button>
-                    <div class="slot__top"><span class="horaire">` + escapeHtml(data.debut) + ` - ` + escapeHtml(data.fin) + `</span><span class="slot__cat"><i></i>` + escapeHtml(({consultation: 'Consultation', entretien: 'Entretien', coaching: 'Coaching PRM', atelier: 'Atelier', educative: 'Semaine éd.'})[data.categorie.toLowerCase()] || data.categorie) + `</span></div>
-                    <div class="thematique">
+                    <div class="slot__head"><span class="slot__them">` + escapeHtml(data.thematique || ({consultation: 'Consultation', entretien: 'Entretien', coaching: 'Coaching PRM', atelier: 'Atelier', educative: 'Semaine éd.'})[data.categorie.toLowerCase()] || data.categorie) + `</span>` + (data.type ? `<span class="slot__type">` + escapeHtml(data.type) + `</span>` : '') + `</div>
+                    <div class="slot__line"><span class="horaire">` + escapeHtml(data.debut) + `<span class="horaire__end"> - ` + escapeHtml(data.fin) + `</span></span>` + (data.place ? `<span class="slot__places">` + escapeHtml(data.place) + ` pl.</span>` : '') + `</div>
             `);
-            if (data.thematique) slot += escapeHtml(data.thematique);
-            if (data.type) slot += ' | ' + escapeHtml(data.type);
-            slot += '</div> <div class="details">';
-            if (data.soignant) slot += 'avec&nbsp;<span>' + escapeHtml(data.soignant) + '</span>';
-            if (data.location) slot += '&nbsp;en&nbsp;<span>' + escapeHtml(data.location) + '</span>';
-            if (data.place) slot += '&nbsp;· ' + escapeHtml(data.place) + ' pl.';
-            slot += '</div></li>';
+            const meta = [data.soignant, data.location].filter(Boolean).map(escapeHtml).join(' · ');
+            if (meta) slot += '<div class="slot__meta">' + meta + '</div>';
+            slot += '</li>';
             return slot;
         }
 
