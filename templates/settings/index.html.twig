@@ -7,7 +7,8 @@
 {% block title %}Réglages{% endblock %}
 
 {% macro slot(slot) %}
-    <li class="slot" data-id={{ slot.id }} data-color="
+    {% set catLabels = {'consultation': 'Consultation', 'entretien': 'Entretien', 'coaching': 'Coaching PRM', 'atelier': 'Atelier', 'educative': 'Semaine éd.'} %}
+    <li class="slot cat--{{ slot.categorie|lower }}" data-id={{ slot.id }} data-color="
         {% if slot.categorie|lower == 'atelier' %}chocolate
         {% elseif slot.categorie|lower == 'entretien' %}rebeccapurple
         {% elseif slot.categorie|lower == 'consultation' %}seagreen
@@ -17,7 +18,7 @@
     ">
         <button type="button" class="btn-delete" aria-label="Supprimer ce créneau" title="Supprimer ce créneau"><span class="glyphicon glyphicon-remove"></span></button>
         <button type="button" class="duplicate-btn" aria-label="Dupliquer ce créneau" title="Dupliquer ce créneau"><span class="glyphicon glyphicon-duplicate"></span></button>
-        <div class="horaire">{{ slot.heureDebut|date("H:i") }} - {{ slot.heureFin|date("H:i") }}</div>
+        <div class="slot__top"><span class="horaire">{{ slot.heureDebut|date("H:i") }} - {{ slot.heureFin|date("H:i") }}</span><span class="slot__cat"><i></i>{{ catLabels[slot.categorie|lower]|default(slot.categorie) }}</span></div>
         <div class="thematique">
             {{ slot.thematique }}
             {% if slot.type %}| {{ slot.type }}{% endif %}</div>
@@ -25,6 +26,7 @@
             {% if slot.soignant %}avec&nbsp; <span>{{ slot.soignant }}</span>{% endif %}
             &nbsp;
             {% if slot.location %}en&nbsp; <span>{{ slot.location }}</span>{% endif %}
+            {% if slot.place %}&nbsp;· {{ slot.place }} pl.{% endif %}
         </div>
     </li>
 {% endmacro %}
@@ -54,22 +56,32 @@
             </div>
         </div>
 
-        <ul class="semaine-wrapper">
+        <ul class="semaine-wrapper" style="grid-template-rows: repeat({{ max(semaines|length, 1) }}, max-content) 1fr">
+            {% if semaines is empty %}<li class="semaine-empty">Aucune semaine en {{ year }}. Utilisez « Ajouter une semaine ».</li>{% endif %}
             {% for semaine in semaines %}
                 {% set counter = (counter | default(0)) + 1 %}
                 <li class="semaine" data-date="{{ semaine.dateDebut|date("d/m/Y") }}" data-id="{{ semaine.id }}">
+                    {% set nbPlaces = semaine.slots|reduce((c, sl) => c + (sl.place ?? 0), 0) %}
                     <div class="semaine__header" role="button" tabindex="0" aria-expanded="false">
                         <div class="semaine__date-info">
                             <h2>SEMAINE {{ counter }}</h2>
                             <div class="semaine__date-range">
-                                <div>{{ semaine.dateDebut ? semaine.dateDebut|format_datetime(pattern="d MMMM YYYY", locale='fr') : '' }}</div>
-                                <div class="arrow-separator"> →</div>
-                                <div>{{ semaine.dateFin ? semaine.dateFin|format_datetime(pattern="d MMMM YYYY", locale='fr') : '' }}</div>
+                                <div>{{ semaine.dateDebut ? semaine.dateDebut|format_datetime(pattern=(semaine.dateDebut|date('m') == semaine.dateFin|date('m') ? 'd' : 'd MMM'), locale='fr') : '' }}</div>
+                                <div class="arrow-separator">–</div>
+                                <div>{{ semaine.dateFin ? semaine.dateFin|format_datetime(pattern="d MMM", locale='fr') : '' }}</div>
                             </div>
+                            <span class="semaine__count">{{ semaine.slots|length }} créneau{{ semaine.slots|length > 1 ? 'x' }}</span>
                         </div>
                         <div class="semaine__general-info">
-                            <button type="button" class="semaine__duplicate" aria-label="Dupliquer cette semaine" title="Dupliquer cette semaine"><span class="glyphicon glyphicon-duplicate"></span></button><button type="button" class="semaine__delete btn-remove" aria-label="Supprimer cette semaine" title="Supprimer cette semaine"><span class="glyphicon glyphicon-trash"></span></button>
-                            <div class="semaine__open-icon" title="Afficher / masquer la semaine"><span class="glyphicon glyphicon-chevron-down"></span></div>
+                            <div class="semaine__panel-title">
+                                <h2>Semaine {{ semaine.dateDebut|date('W') }} · {{ semaine.dateDebut|format_datetime(pattern=(semaine.dateDebut|date('m') == semaine.dateFin|date('m') ? 'd' : 'd MMMM'), locale='fr') }} – {{ semaine.dateFin|format_datetime(pattern="d MMMM yyyy", locale='fr') }}</h2>
+                                <p>{{ semaine.slots|length }} créneau{{ semaine.slots|length > 1 ? 'x' }} · {{ nbPlaces }} place{{ nbPlaces > 1 ? 's' }}</p>
+                            </div>
+                            <div class="semaine__panel-actions">
+                                <label class="semaine__weekend"><input type="checkbox" class="js-weekend"> Week-end</label>
+                                <button type="button" class="btn btn-default semaine__duplicate" title="Dupliquer cette semaine sur d’autres dates">Dupliquer la semaine</button>
+                                <button type="button" class="btn btn-danger-outline semaine__delete btn-remove" title="Supprimer cette semaine et ses créneaux">Supprimer</button>
+                            </div>
                         </div>
                     </div>
                     <div class="semaine__body">
@@ -81,60 +93,67 @@
                                 {% endfor %}
                             </ol>
                             <ul class="jour" data-date={{ semaine.dateDebut|date_modify("+0 day")|date("d/m/Y") }}>
-                                <h3>Lundi</h3>
+                                <h3>Lundi <small>{{ semaine.dateDebut|date_modify("+0 day")|date("d/m") }}</small></h3>
                                 {% for slot in semaine.slots|sort((a, b) => a.heureDebut|date("H:i") <=> b.heureDebut|date("H:i")) %}
                                     {% if slot.date|date("d/m/Y") == semaine.dateDebut|date_modify('+0days')|date("d/m/Y") %}
                                         {{ macros.slot(slot) }}
                                     {% endif %}
                                 {% endfor %}
+                                <li class="jour__add-item"><button type="button" class="jour__add">+ Créneau</button></li>
                             </ul>
                             <ul class="jour" data-date={{ semaine.dateDebut|date_modify("+1day")|date("d/m/Y") }}>
-                                <h3>Mardi</h3>
+                                <h3>Mardi <small>{{ semaine.dateDebut|date_modify("+1 day")|date("d/m") }}</small></h3>
                                 {% for slot in semaine.slots|sort((a, b) => a.heureDebut|date("H:i") <=> b.heureDebut|date("H:i")) %}
                                     {% if slot.date|date("d/m/Y") == semaine.dateDebut|date_modify('+1days')|date("d/m/Y") %}
                                         {{ macros.slot(slot) }}
                                     {% endif %}
                                 {% endfor %}
+                                <li class="jour__add-item"><button type="button" class="jour__add">+ Créneau</button></li>
                             </ul>
                             <ul class="jour" data-date={{ semaine.dateDebut|date_modify("+2 day")|date("d/m/Y") }}>
-                                <h3>Mercredi</h3>
+                                <h3>Mercredi <small>{{ semaine.dateDebut|date_modify("+2 day")|date("d/m") }}</small></h3>
                                 {% for slot in semaine.slots|sort((a, b) => a.heureDebut|date("H:i") <=> b.heureDebut|date("H:i")) %}
                                     {% if slot.date|date("d/m/Y") == semaine.dateDebut|date_modify('+2days')|date("d/m/Y") %}
                                         {{ macros.slot(slot) }}
                                     {% endif %}
                                 {% endfor %}
+                                <li class="jour__add-item"><button type="button" class="jour__add">+ Créneau</button></li>
                             </ul>
                             <ul class="jour" data-date={{ semaine.dateDebut|date_modify("+3 day")|date("d/m/Y") }}>
-                                <h3>Jeudi</h3>
+                                <h3>Jeudi <small>{{ semaine.dateDebut|date_modify("+3 day")|date("d/m") }}</small></h3>
                                 {% for slot in semaine.slots|sort((a, b) => a.heureDebut|date("H:i") <=> b.heureDebut|date("H:i")) %}
                                     {% if slot.date|date("d/m/Y") == semaine.dateDebut|date_modify('+3days')|date("d/m/Y") %}
                                         {{ macros.slot(slot) }}
                                     {% endif %}
                                 {% endfor %}
+                                <li class="jour__add-item"><button type="button" class="jour__add">+ Créneau</button></li>
                             </ul>
                             <ul class="jour" data-date={{ semaine.dateDebut|date_modify("+4 day")|date("d/m/Y") }}>
-                                <h3>Vendredi</h3>
+                                <h3>Vendredi <small>{{ semaine.dateDebut|date_modify("+4 day")|date("d/m") }}</small></h3>
                                 {% for slot in semaine.slots|sort((a, b) => a.heureDebut|date("H:i") <=> b.heureDebut|date("H:i")) %}
                                     {% if slot.date|date("d/m/Y") == semaine.dateDebut|date_modify('+4days')|date("d/m/Y") %}
                                         {{ macros.slot(slot) }}
                                     {% endif %}
                                 {% endfor %}
+                                <li class="jour__add-item"><button type="button" class="jour__add">+ Créneau</button></li>
                             </ul>
                             <ul class="jour" data-date={{ semaine.dateDebut|date_modify("+5 day")|date("d/m/Y") }}>
-                                <h3>Samedi</h3>
+                                <h3>Samedi <small>{{ semaine.dateDebut|date_modify("+5 day")|date("d/m") }}</small></h3>
                                 {% for slot in semaine.slots|sort((a, b) => a.heureDebut|date("H:i") <=> b.heureDebut|date("H:i")) %}
                                     {% if slot.date|date("d/m/Y") == semaine.dateDebut|date_modify('+5days')|date("d/m/Y") %}
                                         {{ macros.slot(slot) }}
                                     {% endif %}
                                 {% endfor %}
+                                <li class="jour__add-item"><button type="button" class="jour__add">+ Créneau</button></li>
                             </ul>
                             <ul class="jour" data-date={{ semaine.dateDebut|date_modify("+6 day")|date("d/m/Y") }}>
-                                <h3>Dimanche</h3>
+                                <h3>Dimanche <small>{{ semaine.dateDebut|date_modify("+6 day")|date("d/m") }}</small></h3>
                                 {% for slot in semaine.slots|sort((a, b) => a.heureDebut|date("H:i") <=> b.heureDebut|date("H:i")) %}
                                     {% if slot.date|date("d/m/Y") == semaine.dateDebut|date_modify('+6days')|date("d/m/Y") %}
                                         {{ macros.slot(slot) }}
                                     {% endif %}
                                 {% endfor %}
+                                <li class="jour__add-item"><button type="button" class="jour__add">+ Créneau</button></li>
                             </ul>
                         </div>
                     </div>
@@ -568,8 +587,8 @@
                         updateDatepicker();
 
                         semaineResetError();
-                        orderWeek();
-                        setWeekNumber();
+                        localStorage.setItem('settingsOpenWeek', resp);
+                        window.location.reload();
                     } else {
                         errorAlert('Impossible d\'ajouter la semaine.');
                     }
@@ -578,8 +597,12 @@
         });
 
         {# Open #}
-        $('.semaine-wrapper').on('click', '.semaine__header', function () {
+        $('.semaine-wrapper').on('click', '.semaine__header', function (e) {
             let semaine = $(this).parent();
+            // Le panneau de droite fait partie de l'en-tête : un clic dedans ne referme pas la semaine
+            if ($(e.target).closest('.semaine__general-info').length) return;
+            if (semaine.hasClass('open')) return;
+            localStorage.setItem('settingsOpenWeek', semaine.attr('data-id'));
             semaine.toggleClass("open");
             $('.semaine__header').not(this).attr('aria-expanded', 'false').parent().removeClass("open");
             $(this).attr('aria-expanded', semaine.hasClass('open') ? 'true' : 'false');
@@ -610,7 +633,6 @@
                 if (today >= start && today < end) {
                     $(this).addClass('semaine--current');
                     $(this).find('.semaine__date-info h2').append(' <span class="semaine__current-label">Semaine en cours</span>');
-                    this.scrollIntoView({block: 'center'});
                     return false;
                 }
             });
@@ -706,11 +728,8 @@
                             newSemaine.find('.jour[data-date="' + v.date + '"]').append(slot);
                             $('#semaineModal form')[0].reset();
                         })
-                        $('.semaine-wrapper').append(newSemaine);
-                        orderWeek();
-                        setWeekNumber();
-
-                        displaySlot();
+                        localStorage.setItem('settingsOpenWeek', res.id);
+                        window.location.reload();
                     } else {
                         errorAlert('Impossible de dupliquer ce créneau.');
                     }
@@ -815,6 +834,13 @@
         let column_index = 0;
 
         function displaySlot() {
+            $('.semaine-wrapper .jour').each(function () {
+                const jour = $(this);
+                jour.children('.slot').sort(function (a, b) {
+                    return $(a).find('.horaire').text().localeCompare($(b).find('.horaire').text());
+                }).appendTo(jour);
+                jour.children('.jour__add-item').appendTo(jour);
+            });
             $('.semaine-wrapper .semaine .jour').each(function () {
 
                 let block_width = $(this).width();
@@ -958,10 +984,10 @@
             else if (data.categorie.toLowerCase() === 'coaching')
                 color = 'goldenrod';
             let slot = (`
-                <li class="slot" data-id="` + escapeHtml(data.id) + `" data-color="` + color + `">
+                <li class="slot cat--` + escapeHtml(data.categorie.toLowerCase()) + `" data-id="` + escapeHtml(data.id) + `" data-color="` + color + `">
                     <button type="button" class="btn-delete" aria-label="Supprimer ce créneau" title="Supprimer ce créneau"><span class="glyphicon glyphicon-remove"></span></button>
                     <button type="button" class="duplicate-btn" aria-label="Dupliquer ce créneau" title="Dupliquer ce créneau"><span class="glyphicon glyphicon-duplicate"></span></button>
-                    <div class="horaire">` + escapeHtml(data.debut) + ` - ` + escapeHtml(data.fin) + `</div>
+                    <div class="slot__top"><span class="horaire">` + escapeHtml(data.debut) + ` - ` + escapeHtml(data.fin) + `</span><span class="slot__cat"><i></i>` + escapeHtml(({consultation: 'Consultation', entretien: 'Entretien', coaching: 'Coaching PRM', atelier: 'Atelier', educative: 'Semaine éd.'})[data.categorie.toLowerCase()] || data.categorie) + `</span></div>
                     <div class="thematique">
             `);
             if (data.thematique) slot += escapeHtml(data.thematique);
@@ -969,6 +995,7 @@
             slot += '</div> <div class="details">';
             if (data.soignant) slot += 'avec&nbsp;<span>' + escapeHtml(data.soignant) + '</span>';
             if (data.location) slot += '&nbsp;en&nbsp;<span>' + escapeHtml(data.location) + '</span>';
+            if (data.place) slot += '&nbsp;· ' + escapeHtml(data.place) + ' pl.';
             slot += '</div></li>';
             return slot;
         }
@@ -1250,13 +1277,32 @@
             }, 500);
         }
 
-        scrollToDate();
+        // (Plus de défilement automatique : la semaine est ouverte dans le panneau de droite.)
 
         /* Alert
         ============================================================================== */
 
 
 
+        // Panneau : ouvre la semaine mémorisée, sinon la semaine en cours, sinon la première
+        (function () {
+            const saved = localStorage.getItem('settingsOpenWeek');
+            let target = saved ? $('.semaine[data-id="' + saved + '"]') : $();
+            if (!target.length) target = $('.semaine--current');
+            if (!target.length) target = $('.semaine').first();
+            target.children('.semaine__header').trigger('click');
+            if (target.length) target[0].querySelector('.semaine__date-info').scrollIntoView({block: 'nearest'});
+        })();
+
+        // Afficher ou non samedi et dimanche (mémorisé)
+        const showWeekend = localStorage.getItem('settingsWeekend') === '1';
+        $('.semaine-wrapper').toggleClass('show-weekend', showWeekend);
+        $('.js-weekend').prop('checked', showWeekend).on('change', function () {
+            localStorage.setItem('settingsWeekend', this.checked ? '1' : '0');
+            $('.js-weekend').prop('checked', this.checked);
+            $('.semaine-wrapper').toggleClass('show-weekend', this.checked);
+        });
+        $('.semaine-wrapper').on('click', '.semaine__weekend', function (e) { e.stopPropagation(); });
     </script>
 
 {% endblock %}
