@@ -1212,18 +1212,11 @@ nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1p
 .semaine-wrapper .semaine.open .semaine__body { display: block; grid-column: 2; grid-row: 2 / -1; align-self: start; background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); overflow: hidden; }
 
 /* Colonnes des jours : créneaux empilés par horaire */
-.semaine-wrapper .semaine__full { display: grid !important; grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; }
-.semaine-wrapper.show-weekend .semaine__full { grid-template-columns: repeat(7, minmax(150px, 1fr)); }
-.semaine-wrapper .semaine__full .hour-list { display: none !important; }
-.semaine-wrapper .semaine__full .jour { width: auto !important; min-width: 0 !important; max-width: none !important; flex: none !important; min-height: 420px; padding: 12px 10px !important; margin: 0; border-left: 1px solid var(--line-2); list-style: none; display: flex !important; flex-direction: column; gap: 8px; background: none; }
 .semaine-wrapper .semaine__full .jour:first-of-type { border-left: 0; }
 .semaine-wrapper:not(.show-weekend) .semaine__full .jour:nth-of-type(n+6) { display: none !important; }
-.semaine-wrapper .semaine__full .jour::before { content: none !important; }
 .semaine-wrapper .semaine__full .jour:hover { background: transparent; }
-.semaine-wrapper .semaine__full .jour h3 { height: auto; margin: 0 2px 2px; padding: 0; border: 0; display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--ink); }
 .semaine-wrapper .semaine__full .jour h3 small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
 
-.semaine-wrapper .semaine__full .slot { position: relative !important; top: auto !important; left: auto !important; width: auto !important; height: auto !important; background: var(--tint, #f4f6f8) !important; color: var(--ink) !important; border-radius: 12px; padding: 10px 10px 10px 12px; box-shadow: none; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: box-shadow .12s; }
 .semaine-wrapper .semaine__full .slot:hover { box-shadow: 0 0 0 1px var(--c, #b9c3cc) inset; }
 .semaine-wrapper .semaine__full .slot > div { white-space: normal; }
 .semaine-wrapper .semaine__full .slot .slot__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -1288,3 +1281,58 @@ nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1p
 .weeks-layout .semaine-empty { display: block; }
 .week-list__items .semaine__date-info { min-height: 0; height: auto; } .week-list__items .semaine__date-info h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; } .week-list__items .semaine__current-label { margin-left: 0; }
 .week-list { max-height: calc(100vh - 110px); }
+
+/* ======================================================================
+   En-têtes de page (lot 12) : un seul modèle pour toutes les pages
+   [titre (+ étiquettes)] [sous-titre]                       [actions]
+   ====================================================================== */
+.page-head, .agenda__bar, .page-head.patient-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; min-height: 44px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.page-head__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 4px; }
+.page-head .page-title, .agenda__bar .page-title { padding-top: 0; }
+.page-head__titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.page-head__sub { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 400; color: var(--muted); }
+.page-head__sub a { font-weight: 500; }
+.agenda__date.page-head__sub { color: var(--muted); font-weight: 400; margin: 0; }
+.page-head__actions { padding-top: 0; }
+.btn-back { padding-left: 10px; }
+.btn-back svg { margin-right: -2px; }
+.patient-head__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.patient-head .patient-head__tags { margin: 0; }
+.patient-head__since { height: 44px; justify-content: center; }
+/* Barre des jours à la hauteur des boutons d'en-tête (44 px) */
+.daybar { padding: 3px; min-height: 44px; }
+.daybar__day, .daybar__nav, .daybar__picker { height: 36px; }
+.daybar .btn-soft { min-height: 36px; height: 36px; }
+.daybar__sep { height: 24px; }
+.page-head > .page-title { margin-top: 4px; }
+.page-head__main { flex: 1 1 360px; }
+.page-head__sub { max-width: 760px; }
+
+/* ======================================================================
+   Semaines & créneaux (lot 13) : retour à la grille horaire, créneaux côte à côte
+   (positions calculées par displaySlot : 70 px par heure, 7h00 à 50 px du haut)
+   ====================================================================== */
+.week-list__items > * { flex-shrink: 0; }
+.weeks-layout .semaine__full { display: flex !important; overflow-x: auto; overflow-y: visible; }
+.weeks-layout .semaine__full .hour-list { display: block !important; flex: 0 0 60px; min-width: 60px; padding: 50px 0 0; margin: 0; list-style: none; position: sticky; left: 0; z-index: 3; background: var(--surface); border-right: 1px solid var(--line); }
+.weeks-layout .semaine__full .jour { display: block !important; position: relative; flex: 0 0 200px; width: 200px !important; min-width: 200px !important; max-width: 200px !important; min-height: 960px; padding: 0 !important; margin: 0; border-left: 1px solid var(--line-2); list-style: none; }
+.weeks-layout .semaine__full .hour-list + .jour { border-left: 0; }
+.weeks-layout:not(.x) .semaine-wrapper:not(.show-weekend) .semaine__full .jour:nth-of-type(n+6) { display: none !important; }
+.weeks-layout .semaine__full .jour::before { content: "" !important; position: absolute; left: 0; right: 0; top: 50px; bottom: 0; pointer-events: none;
+    background-image: repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 1px, transparent 1px, transparent 35px, var(--line-3) 35px, var(--line-3) 36px, transparent 36px, transparent 70px); }
+.weeks-layout .semaine__full .jour:hover { background: var(--surface-2); }
+.weeks-layout .semaine__full .jour h3 { height: 50px; margin: 0; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--line); font-family: var(--font); font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--surface); position: relative; z-index: 1; }
+.weeks-layout .semaine__full .jour h3 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.weeks-layout .jour__add-item { display: none; }
+.weeks-layout .semaine__full .slot { position: absolute !important; z-index: 2; box-sizing: border-box; padding: 4px 6px; border-radius: 6px; background: var(--tint, #f4f6f8) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--c, var(--line)), 0 0 0 1px #fff; overflow: hidden; gap: 1px; display: flex; flex-direction: column; cursor: pointer; }
+.weeks-layout .semaine__full .slot:hover { z-index: 4; box-shadow: inset 0 0 0 2px var(--c, var(--brand)), 0 4px 12px rgba(16, 24, 40, .12); }
+.weeks-layout .semaine__full .slot > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.weeks-layout .semaine__full .slot .slot__top { flex-wrap: nowrap; }
+.weeks-layout .semaine__full .slot .slot__cat { display: none; }
+.weeks-layout .semaine__full .slot .horaire { font-size: 11.5px; font-weight: 700; color: var(--c, var(--ink)); }
+.weeks-layout .semaine__full .slot .thematique { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+.weeks-layout .semaine__full .slot .details { font-size: 11.5px; color: var(--ink-2) !important; }
+.weeks-layout .semaine__full .slot .btn-delete, .weeks-layout .semaine__full .slot .duplicate-btn { width: 22px; height: 22px; top: 3px; }
+.weeks-layout .semaine__full .slot .btn-delete { right: 3px; }
+.weeks-layout .semaine__full .slot .duplicate-btn { right: 28px; }
+.agenda__bar .page-head__main { flex: 0 0 auto; } .agenda__bar .daybar { flex: 1 1 640px; }

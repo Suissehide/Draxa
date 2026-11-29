@@ -8,21 +8,13 @@
 
 {% block page_content %}
     <div class="wrapper">
-        <p class="breadcrumb-lite"><a href="{{ path('patient_list') }}">Patients</a><span aria-hidden="true">/</span><span>Nouveau patient</span></p>
         <div class="page-head">
-            <h1 class="page-title" id="top">Nouveau patient</h1>
-        </div>
-
-        <div class="nav-bar" id="navMenu">
-            <div class="btn-group btn-nav">
-                <a href="{{ url('patient_list') }}" class="btn btn-default">
-                    <span class="glyphicon glyphicon-chevron-left"></span>
-                    Retour
-                </a>
-                <a href="#details" class="js-scrollTo btn btn-primary" data-row-id="0">
-                    <span class="glyphicon glyphicon-search"></span>
-                    Informations
-                </a>
+            <div class="page-head__main">
+                <h1 class="page-title" id="top">Nouveau patient</h1>
+                <p class="page-head__sub">Champs obligatoires : sexe, nom, prénom, date de naissance, téléphone 1</p>
+            </div>
+            <div class="page-head__actions">
+                <a href="{{ path('patient_list') }}" class="btn btn-default btn-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Patients</a>
             </div>
         </div>
 

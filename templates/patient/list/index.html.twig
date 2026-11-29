@@ -6,7 +6,9 @@
 {% block page_content %}
     <div class="page">
         <div class="page-head">
-            <h1 class="page-title">Patients</h1>
+            <div class="page-head__main">
+                <h1 class="page-title">Patients</h1>
+            </div>
             <div class="page-head__actions">
                 <a href="{{ path('csv') }}" class="btn btn-default" id="command-export">{{ icons.icon('download', 17) }} Exporter CSV</a>
                 <a href="{{ path('patient_add') }}" class="btn btn-primary" id="command-add" data-row-id="0">{{ icons.icon('plus', 17) }} Nouveau patient</a>
