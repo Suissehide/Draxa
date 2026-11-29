@@ -1336,3 +1336,33 @@ nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1p
 .weeks-layout .semaine__full .slot .btn-delete { right: 3px; }
 .weeks-layout .semaine__full .slot .duplicate-btn { right: 28px; }
 .agenda__bar .page-head__main { flex: 0 0 auto; } .agenda__bar .daybar { flex: 1 1 640px; }
+
+/* ======================================================================
+   Pagination (définitive) : remplace les anciens boutons bleus « « ‹ › » » à texte foncé
+   ====================================================================== */
+.bootgrid-footer .pagination { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; }
+.bootgrid-footer .pagination > li { display: inline-flex; }
+.bootgrid-footer .pagination > li > a,
+.bootgrid-footer .pagination > li.first > a, .bootgrid-footer .pagination > li.prev > a,
+.bootgrid-footer .pagination > li.next > a, .bootgrid-footer .pagination > li.last > a {
+    min-width: 36px; height: 36px; padding: 0 10px !important; margin: 0 !important;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--field) !important; border-radius: 9px !important;
+    background: #fff !important; color: var(--ink-2) !important;
+    font-size: 14px; font-weight: 500; line-height: 1; text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.bootgrid-footer .pagination > li:not(.active):not(.disabled) > a:hover,
+.bootgrid-footer .pagination > li:not(.active):not(.disabled) > a:focus-visible {
+    background: var(--brand-tint) !important; border-color: #9cc9dd !important; color: var(--brand-dark) !important;
+}
+.bootgrid-footer .pagination > li.active > a,
+.bootgrid-footer .pagination > li.active > a:hover {
+    background: var(--brand) !important; border-color: var(--brand) !important; color: #fff !important; font-weight: 600; cursor: default;
+}
+.bootgrid-footer .pagination > li.disabled > a,
+.bootgrid-footer .pagination > li.disabled > a:hover {
+    background: transparent !important; border-color: var(--line-2) !important; color: #a9b4bf !important; cursor: not-allowed; opacity: 1;
+}
+.bootgrid-footer .pagination > li > a:focus-visible { outline: 2px solid var(--brand) !important; outline-offset: 2px; }
+.table, .bootgrid-table { box-shadow: none !important; }
