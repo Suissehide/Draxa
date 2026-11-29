@@ -139,13 +139,14 @@
             }
         }
 
-        $("#patient-grid").on("click", "tbody tr", function (e) {
+        // Sur le tbody (créé par bootgrid à l'init) : bootgrid y stoppe la propagation du clic sur les lignes.
+        $("#patient-grid > tbody").on("click", "tr", function (e) {
             openPatientRow(this, e.ctrlKey || e.metaKey);
-        }).on("auxclick", "tbody tr", function (e) {
+        }).on("auxclick", "tr", function (e) {
             if (e.button === 1) {
                 openPatientRow(this, true);
             }
-        }).on("keydown", "tbody tr", function (e) {
+        }).on("keydown", "tr", function (e) {
             if (e.key === 'Enter') {
                 openPatientRow(this, false);
             }
