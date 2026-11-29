@@ -1252,3 +1252,39 @@ nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1p
 
 /* Connexion : message d'erreur (l'ancienne règle le remontait de 30 px sous le titre) */
 .auth .alert-msg { margin: -6px 0 18px; padding: 11px 14px; border: 1px solid var(--danger-line); border-radius: 12px; background: var(--danger-tint); color: #912018; font-size: 14px; font-weight: 500; line-height: 1.4; text-align: left; }
+
+/* ======================================================================
+   Semaines & créneaux (lot 11) : liste défilante à gauche, sélecteur d'année dans l'en-tête
+   ====================================================================== */
+.year-switch { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.year-switch__btn { width: 38px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.year-switch__btn:hover { background: var(--hover-tint); color: var(--ink); }
+.year-switch__value { min-width: 56px; text-align: center; font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.weeks-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .weeks-layout { grid-template-columns: 1fr; } }
+.week-list { position: sticky; top: 20px; display: flex; flex-direction: column; max-height: calc(100vh - 40px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.week-list__title { margin: 0; padding: 12px 14px 8px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.week-list__items { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; }
+.week-list__items:empty::after { content: "Aucune semaine"; padding: 10px 6px; color: var(--muted); font-size: 13px; }
+.week-list__items .semaine__date-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; width: auto !important; min-height: 52px; margin: 0; padding: 7px 10px !important; border: 0; border-radius: 10px !important; background: transparent; color: var(--ink); cursor: pointer; box-shadow: none !important; transition: background .12s; }
+.week-list__items .semaine__date-info:hover { background: var(--hover-tint); }
+.week-list__items .semaine__date-info h2 { grid-column: 1; margin: 0; font-family: var(--font); font-size: 14px; font-weight: 600; letter-spacing: 0; color: inherit; text-transform: none; flex-basis: auto; }
+.week-list__items .semaine__date-range { grid-column: 1; display: flex; gap: 4px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.week-list__items .arrow-separator { margin: 0; }
+.week-list__items .semaine__count { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; font-weight: 500; color: var(--muted); }
+.week-list__items .semaine__date-info.is-current { box-shadow: inset 0 0 0 2px var(--warning) !important; }
+.week-list__items .semaine__date-info.is-open { background: var(--brand); color: #fff; }
+.week-list__items .semaine__date-info.is-open .semaine__date-range, .week-list__items .semaine__date-info.is-open .semaine__count { color: rgba(255, 255, 255, .85); }
+.week-list__items .semaine__current-label { display: inline-block; margin-left: 6px; }
+
+/* La colonne de droite n'affiche que la semaine ouverte */
+.weeks-layout .semaine-wrapper { display: block !important; margin: 0; padding: 0; }
+.weeks-layout .semaine-wrapper > .semaine { display: none; }
+.weeks-layout .semaine-wrapper > .semaine.open { display: block; }
+.weeks-layout .semaine-wrapper > .semaine > .semaine__header { display: block; }
+.weeks-layout .semaine-wrapper .semaine.open .semaine__general-info { display: flex !important; }
+.weeks-layout .semaine-wrapper .semaine.open .semaine__body { display: block; }
+.weeks-layout .semaine-empty { display: block; }
+.week-list__items .semaine__date-info { min-height: 0; height: auto; } .week-list__items .semaine__date-info h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; } .week-list__items .semaine__current-label { margin-left: 0; }
+.week-list { max-height: calc(100vh - 110px); }
