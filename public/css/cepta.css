@@ -1173,3 +1173,79 @@ nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1p
 #patient_creation_form_offre .radio:has(input:checked) { background: var(--brand-tint); border-color: #9cc9dd; color: var(--brand-dark); font-weight: 600; }
 #patient_creation_form_offre .radio:hover { border-color: #b9c3cc; }
 @media (max-width: 900px) { nav.pf-toc { position: static; } }
+
+/* ======================================================================
+   Semaines & créneaux (maquette) : liste des semaines à gauche, semaine ouverte à droite
+   Le DOM reste celui d'origine (li.semaine > en-tête + corps) : display: contents
+   permet de placer la liste et le panneau dans une même grille sans toucher au JS.
+   ====================================================================== */
+.semaine-wrapper { display: grid !important; grid-template-columns: 280px minmax(0, 1fr); column-gap: 20px; row-gap: 0; align-items: start; flex-direction: initial; }
+.semaine-wrapper > .semaine, .semaine-wrapper > .semaine > .semaine__header { display: contents; }
+.semaine-wrapper > .semaine { box-shadow: none !important; }
+.semaine-empty { grid-column: 1 / -1; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); color: var(--muted); }
+
+/* Liste (colonne 1) */
+.semaine-wrapper .semaine__header .semaine__date-info { grid-column: 1; width: auto !important; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; margin: 0 0 4px; padding: 9px 12px !important; border: 1px solid var(--line); border-radius: 11px !important; background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: none !important; transition: background .12s, border-color .12s; }
+.semaine-wrapper .semaine__header .semaine__date-info:hover { border-color: #b9c3cc; background: var(--surface-2); }
+.semaine-wrapper .semaine__date-info h2 { grid-column: 1; margin: 0; flex-basis: auto; font-family: var(--font); font-size: 14px !important; font-weight: 600; letter-spacing: 0 !important; color: inherit !important; text-transform: none; }
+.semaine-wrapper .semaine__date-info h2 { text-transform: lowercase; }
+.semaine-wrapper .semaine__date-info h2::first-letter { text-transform: uppercase; }
+.semaine-wrapper .semaine__date-info .semaine__date-range { grid-column: 1; display: flex; gap: 4px; font-size: 12.5px !important; font-weight: 400 !important; color: var(--muted); }
+.semaine-wrapper .semaine__date-info .arrow-separator { margin: 0; }
+.semaine__count { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+.semaine-wrapper .semaine.open .semaine__date-info { background: var(--brand) !important; border-color: var(--brand); color: #fff; }
+.semaine-wrapper .semaine.open .semaine__date-info .semaine__date-range, .semaine-wrapper .semaine.open .semaine__count { color: rgba(255, 255, 255, .85); }
+.semaine-wrapper .semaine--current .semaine__date-info { box-shadow: inset 0 0 0 2px var(--warning) !important; }
+.semaine-wrapper .semaine__current-label { display: inline-block; margin-left: 6px; text-transform: none; }
+
+/* Panneau (colonne 2) */
+.semaine-wrapper .semaine__general-info { display: none !important; }
+.semaine-wrapper .semaine.open .semaine__general-info { display: flex !important; grid-column: 2; grid-row: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; width: auto !important; padding: 14px 18px !important; background: var(--surface) !important; border: 1px solid var(--line); border-bottom: 1px solid var(--line-2); border-radius: var(--radius-lg) var(--radius-lg) 0 0; color: var(--ink) !important; cursor: default; }
+.semaine__panel-title h2 { margin: 0; font-family: var(--font); font-size: 17px; font-weight: 600; color: var(--ink); }
+.semaine__panel-title p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.semaine__panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.semaine__panel-actions .btn { min-height: 40px; }
+.semaine__weekend { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; margin: 0; border: 1px solid var(--field); border-radius: 10px; font-size: 13.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.semaine__weekend input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+.semaine-wrapper .semaine .semaine__body { display: none; max-height: none !important; }
+.semaine-wrapper .semaine.open .semaine__body { display: block; grid-column: 2; grid-row: 2 / -1; align-self: start; background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); overflow: hidden; }
+
+/* Colonnes des jours : créneaux empilés par horaire */
+.semaine-wrapper .semaine__full { display: grid !important; grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; }
+.semaine-wrapper.show-weekend .semaine__full { grid-template-columns: repeat(7, minmax(150px, 1fr)); }
+.semaine-wrapper .semaine__full .hour-list { display: none !important; }
+.semaine-wrapper .semaine__full .jour { width: auto !important; min-width: 0 !important; max-width: none !important; flex: none !important; min-height: 420px; padding: 12px 10px !important; margin: 0; border-left: 1px solid var(--line-2); list-style: none; display: flex !important; flex-direction: column; gap: 8px; background: none; }
+.semaine-wrapper .semaine__full .jour:first-of-type { border-left: 0; }
+.semaine-wrapper:not(.show-weekend) .semaine__full .jour:nth-of-type(n+6) { display: none !important; }
+.semaine-wrapper .semaine__full .jour::before { content: none !important; }
+.semaine-wrapper .semaine__full .jour:hover { background: transparent; }
+.semaine-wrapper .semaine__full .jour h3 { height: auto; margin: 0 2px 2px; padding: 0; border: 0; display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--ink); }
+.semaine-wrapper .semaine__full .jour h3 small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+
+.semaine-wrapper .semaine__full .slot { position: relative !important; top: auto !important; left: auto !important; width: auto !important; height: auto !important; background: var(--tint, #f4f6f8) !important; color: var(--ink) !important; border-radius: 12px; padding: 10px 10px 10px 12px; box-shadow: none; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: box-shadow .12s; }
+.semaine-wrapper .semaine__full .slot:hover { box-shadow: 0 0 0 1px var(--c, #b9c3cc) inset; }
+.semaine-wrapper .semaine__full .slot > div { white-space: normal; }
+.semaine-wrapper .semaine__full .slot .slot__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.semaine-wrapper .semaine__full .slot .horaire { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.semaine-wrapper .semaine__full .slot .slot__cat { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--c, var(--muted)); white-space: nowrap; }
+.semaine-wrapper .semaine__full .slot .slot__cat i { width: 7px; height: 7px; border-radius: 999px; background: var(--c, var(--muted)); }
+.semaine-wrapper .semaine__full .slot .thematique { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.semaine-wrapper .semaine__full .slot .details { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2) !important; opacity: 1; }
+.semaine-wrapper .semaine__full .slot .details span { font-weight: 500; color: var(--ink-2) !important; }
+.semaine-wrapper .semaine__full .slot .btn-delete, .semaine-wrapper .semaine__full .slot .duplicate-btn { top: 6px; background: #fff; border: 1px solid var(--field); color: var(--ink-2); width: 26px; height: 26px; }
+.semaine-wrapper .semaine__full .slot .btn-delete { right: 6px; color: var(--danger); }
+.semaine-wrapper .semaine__full .slot .duplicate-btn { right: 36px; }
+.semaine-wrapper .semaine__full .slot .glyphicon { color: inherit; }
+.semaine-wrapper .slot:hover .slot__cat { visibility: hidden; }
+.jour__add-item { list-style: none; margin-top: 2px; }
+.jour__add { width: 100%; height: 40px; border: 1px dashed #a9b4bf; border-radius: 10px; background: transparent; color: var(--brand); font-size: 13px; font-weight: 600; cursor: pointer; }
+.jour__add:hover { background: var(--brand-tint-2); border-color: var(--brand); }
+@media (max-width: 1000px) { .semaine-wrapper { grid-template-columns: 1fr; } .semaine-wrapper .semaine.open .semaine__general-info, .semaine-wrapper .semaine.open .semaine__body { grid-column: 1; grid-row: auto; } }
+.semaine-wrapper .semaine.open .semaine__general-info .semaine__panel-actions .btn { display: inline-flex !important; width: auto !important; height: 40px; padding: 0 14px !important; margin: 0 !important; border-radius: 10px !important; font-size: 14px; font-weight: 600; }
+.semaine-wrapper .semaine.open .semaine__general-info .semaine__duplicate { background: #fff !important; border: 1px solid var(--field) !important; color: var(--ink) !important; }
+.semaine-wrapper .semaine.open .semaine__general-info .semaine__duplicate:hover { background: var(--hover-tint) !important; }
+.semaine-wrapper .semaine.open .semaine__general-info .semaine__delete { background: #fff !important; border: 1px solid var(--danger-line) !important; color: var(--danger) !important; }
+.semaine-wrapper .semaine.open .semaine__general-info .semaine__delete:hover { background: var(--danger-tint) !important; }
+.semaine-wrapper .semaine__full .slot .slot__top { flex-wrap: wrap; row-gap: 2px; }
+.semaine-wrapper .semaine__full .slot .horaire { white-space: nowrap; }
