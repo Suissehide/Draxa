@@ -19,185 +19,116 @@
 
     <div class="wrapper patient-page">
         <p class="breadcrumb-lite"><a href="{{ path('patient_list') }}">Patients</a><span aria-hidden="true">/</span><span>{{ patient.nom|upper }} {{ patient.prenom }}</span></p>
+        {% set nbConsultations = patient.rendezVous|filter(r => r.categorie == 'Consultation')|length %}
+        {% set nbEntretiens = patient.rendezVous|filter(r => r.categorie == 'Entretien')|length %}
+        {% set nbCoachings = patient.rendezVous|filter(r => r.categorie == 'Coaching')|length %}
+        {% set nbAteliers = patient.rendezVous|filter(r => r.categorie == 'Atelier')|length %}
+        {% set nbEducatives = patient.rendezVous|filter(r => r.categorie == 'Educative')|length %}
         <header class="patient-head">
             <div class="patient-head__id">
-                <span class="patient-head__avatar" aria-hidden="true">{{ (patient.nom|default(' ')|first ~ patient.prenom|default(' ')|first)|upper }}</span>
-                <div>
-                    <div class="patient-head__title">
-                        <h1 id="top">{{ patient.nom|upper }} {{ patient.prenom }}</h1>
-                        <span class="patient-head__tags">
-                            {% if patient.progetp %}<span class="tag tag--prog">{{ patient.progetp }}</span>{% endif %}
-                            {% if patient.divers %}<span class="tag tag--tf">Theraflow</span>{% endif %}
-                            {% if patient.observ %}<span class="tag tag--alert">Suivi à régulariser</span>{% endif %}
-                            {% if patient.dentree %}<span class="tag tag--out">Sorti le {{ patient.dentree|date('d/m/Y') }}</span>{% endif %}
+                <div class="patient-head__title">
+                    <h1 id="top">{{ patient.nom|upper }} {{ patient.prenom }}</h1>
+                    <span class="patient-head__tags">
+                        {% if patient.progetp %}<span class="tag tag--prog">{{ patient.progetp }}</span>{% endif %}
+                        {% if patient.divers %}<span class="tag tag--tf">Theraflow</span>{% endif %}
+                        {% if patient.observ %}<span class="tag tag--alert">Suivi à régulariser</span>{% endif %}
+                        {% if patient.dentree %}<span class="tag tag--out">Sorti le {{ patient.dentree|date('d/m/Y') }}</span>{% endif %}
+                    </span>
+                </div>
+                <div class="patient-head__meta">
+                    {% if patient.sexe or patient.date %}
+                        <span>
+                            {{- patient.sexe == 'homme' ? 'Mr' : (patient.sexe == 'femme' ? 'Mme' : '') -}}
+                            {%- if patient.date %}{{ patient.sexe ? ' · ' }}né{{ patient.sexe == 'femme' ? 'e' }} le {{ patient.date|date('d/m/Y') }} ({{ date('now').diff(patient.date).y }} ans){% endif -%}
                         </span>
-                    </div>
-                    <div class="patient-head__meta">
-                        {% if patient.sexe or patient.date %}<span>{{ patient.sexe == 'homme' ? 'M.' : (patient.sexe == 'femme' ? 'Mme' : '') }}{% if patient.date %} · né{{ patient.sexe == 'femme' ? 'e' }} le {{ patient.date|date('d/m/Y') }}{% endif %}</span>{% endif %}
-                        {% if patient.tel1 %}<span>{{ patient.tel1 }}</span>{% endif %}
-                        {% if patient.email %}<span>{{ patient.email }}</span>{% endif %}
-                        {% if patient.soignantReferent %}<span>Référent : <strong>{{ patient.soignantReferent }}</strong></span>{% endif %}
-                    </div>
+                    {% endif %}
+                    {% if patient.tel1 %}<span>{{ patient.tel1 }}</span>{% endif %}
+                    {% if patient.email %}<span>{{ patient.email }}</span>{% endif %}
+                    {% if patient.soignantReferent %}<span>Référent : <strong>{{ patient.soignantReferent }}</strong></span>{% endif %}
                 </div>
             </div>
             <div class="patient-head__actions">
+                {% if patient.dedate and not patient.dentree %}
+                    <span class="patient-head__since">Dans le programme depuis<strong>{{ patient.dedate|date('d/m/Y') }}</strong></span>
+                {% endif %}
                 <button type="button" class="btn btn-primary js-cd-save">Enregistrer</button>
             </div>
         </header>
-        <div class="nav-bar" id="navMenu">
-            <div class="btn-group btn-nav">
-                <a href="#details" class="js-scrollTo btn btn-primary" data-row-id="0">
-                    <span class="glyphicon glyphicon-search"></span>
-                    Informations
-                </a>
-                <a href="#consultations" class="js-scrollTo btn btn-primary" data-row-id="0">
-                    <span class="glyphicon glyphicon-book"></span>
-                    Consultations
-                </a>
-                <a href="#entretiens" class="js-scrollTo btn btn-primary" data-row-id="0">
-                    <span class="glyphicon glyphicon-bookmark"></span>
-                    Entretiens individuels
-                </a>
-                <a href="#coachings" class="js-scrollTo btn btn-primary" data-row-id="0">
-                    <span class="glyphicon glyphicon-flash"></span>
-                    Coachings PRM
-                </a>
-                <a href="#ateliers" class="js-scrollTo btn btn-primary" data-row-id="0">
-                    <span class="glyphicon glyphicon-scissors"></span>
-                    Ateliers
-                </a>
-                <a href="#educatives" class="js-scrollTo btn btn-primary" data-row-id="0">
-                    <span class="glyphicon glyphicon-education"></span>
-                    Semaines éducatives
-                </a>
-            </div>
-        </div>
+        <div class="pf-layout">
+        <nav class="pf-toc" aria-label="Sections de la fiche">
+            <a href="#suivi" class="js-scrollTo pf-toc__link">Suivi</a>
+            <a href="#details" class="js-scrollTo pf-toc__link">Identité &amp; contact</a>
+            <a href="#inclusion" class="js-scrollTo pf-toc__link">Données à l’inclusion</a>
+            <a href="#fin" class="js-scrollTo pf-toc__link">Données à la sortie</a>
+            <span class="pf-toc__sep">Parcours éducatif</span>
+            <a href="#consultations" class="js-scrollTo pf-toc__link"><i class="cat-dot cat-dot--consultation"></i>Consultations<span>{{ nbConsultations }}</span></a>
+            <a href="#entretiens" class="js-scrollTo pf-toc__link"><i class="cat-dot cat-dot--entretien"></i>Entretiens<span>{{ nbEntretiens }}</span></a>
+            <a href="#coachings" class="js-scrollTo pf-toc__link"><i class="cat-dot cat-dot--coaching"></i>Coachings PRM<span>{{ nbCoachings }}</span></a>
+            <a href="#ateliers" class="js-scrollTo pf-toc__link"><i class="cat-dot cat-dot--atelier"></i>Ateliers<span>{{ nbAteliers }}</span></a>
+            <a href="#educatives" class="js-scrollTo pf-toc__link"><i class="cat-dot cat-dot--educative"></i>Semaines éducatives<span>{{ nbEducatives }}</span></a>
+            <span class="pf-toc__sep"></span>
+            <a href="#diagnosticEducatif" class="js-scrollTo pf-toc__link">Diagnostic éducatif</a>
+        </nav>
 
-        <div class="content">
+        <div class="content pf-content">
 
             {{ form_start(form) }}
             {{ form_errors(form) }}
 
-            <h2 class="form-section-title">Suivi</h2>
-            <div class="row">
-                <div class="col-md-4">
-                    {{ form_row(form.soignantReferent, {'required': false, 'attr': {'rows': 2}}) }}
+            <section class="pf-card" id="suivi">
+                <h2 class="pf-card__title">Suivi</h2>
+                <div class="pf-grid">
+                    <div class="span-2">{{ form_row(form.soignantReferent, {'required': false, 'attr': {'rows': 2}}) }}</div>
+                    <div class="span-2 pf-offre">{{ form_row(form.offre, {'required': false}) }}</div>
+                    <div class="span-2">{{ form_row(form.observ, {'required': false, 'attr': {'rows': 2, 'placeholder': 'Laisser vide si rien à régulariser'}}) }}</div>
+                    <div class="span-2">{{ form_row(form.divers, {'required': false, 'attr': {'rows': 2, 'placeholder': 'Laisser vide si non suivi Theraflow'}}) }}</div>
+                    <div class="span-4">{{ form_row(form.notes, {'required': false, 'attr': {'rows': 3}}) }}</div>
                 </div>
-                <div class="col-md-4">
-                    {{ form_row(form.observ, {'required': false, 'attr': {'rows': 2, 'placeholder': 'Vide si rien à régulariser'}}) }}
-                </div>
-                <div class="col-md-4">
-                    {{ form_row(form.divers, {'required': false, 'attr': {'rows': 2, 'placeholder': 'Vide si non suivi Theraflow'}}) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    {{ form_row(form.notes, {'required': false, 'attr': {'rows': 3}}) }}
-                </div>
-            </div>
-            <div class="separator">
-                <span id="details" class="separator-text">Détails</span>
-            </div>
-            <div class="row">
-                <div class="col-md-2">
-                    {{ form_row(form.sexe) }}
-                </div>
-                <div class="col-md-3">
-                    {{ form_row(form.nom) }}
-                </div>
-                <div class="col-md-3">
-                    {{ form_row(form.prenom) }}
-                </div>
-                <div class="col-md-2">
-                    {{ form_row(form.date) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-2">
-                    {{ form_row(form.tel1) }}
-                </div>
-                <div class="col-md-2">
-                    {{ form_row(form.tel2, {'required': false}) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    {{ form_row(form.email, {'attr': {'pattern': '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$'}}) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    {{ form_row(form.distance, {'required': false}) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-2">
-                    {{ form_row(form.etude, {'required': false}) }}
-                </div>
-                <div class="col-md-4">
-                    {{ form_row(form.profession, {'required': false}) }}
-                </div>
-                <div class="col-md-2">
-                    {{ form_row(form.activite, {'required': false}) }}
-                </div>
-            </div>
-            <div class="separator">
-                <span class="separator-text">Données à l'inclusion</span>
-            </div>
-            <div class="row">
-                <div class="col-md-2">
-                    {{ form_row(form.diagnostic, {'required': false}) }}
-                </div>
-                <div class="col-md-3">
-                    {{ form_row(form.dedate) }}
-                </div>
-                <div class="col-md-3">
-                    {{ form_row(form.mode) }}
-                </div>
-                <div class="col-md-4">
-                    {{ form_row(form.orientation, {'required': false}) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-2">
-                    {{ form_row(form.etpdecision, {'required': false}) }}
-                </div>
-                <div class="col-md-3">
-                    {{ form_row(form.progetp, {'required': false}) }}
-                </div>
-                <div class="col-md-4">
-                    {{ form_row(form.precisions, {'required': false}) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    {{ form_row(form.precisionsperso, {'required': false}) }}
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    {{ form_row(form.objectif, {'required': false}) }}
-                </div>
-            </div>
+            </section>
 
-            <div class="separator">
-                <span id="fin" class="separator-text">Données à la sortie</span>
-            </div>
-            <div class="row">
-                <div class="col-md-3">
-                    {{ form_row(form.dentree, {'required': false}) }}
+            <section class="pf-card" id="details">
+                <div class="pf-card__head"><h2 class="pf-card__title">Identité &amp; contact</h2><span class="pf-card__hint">Champs obligatoires : sexe, nom, prénom, date de naissance, téléphone 1</span></div>
+                <div class="pf-grid">
+                    <div>{{ form_row(form.sexe) }}</div>
+                    <div>{{ form_row(form.nom) }}</div>
+                    <div>{{ form_row(form.prenom) }}</div>
+                    <div>{{ form_row(form.date) }}</div>
+                    <div>{{ form_row(form.tel1) }}</div>
+                    <div>{{ form_row(form.tel2, {'required': false}) }}</div>
+                    <div class="span-2">{{ form_row(form.email, {'attr': {'pattern': '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$'}}) }}</div>
+                    <div>{{ form_row(form.distance, {'required': false}) }}</div>
+                    <div>{{ form_row(form.etude, {'required': false}) }}</div>
+                    <div>{{ form_row(form.profession, {'required': false}) }}</div>
+                    <div>{{ form_row(form.activite, {'required': false}) }}</div>
                 </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    {{ form_row(form.motif, {'required': false}) }}
-                </div>
-                <div class="col-md-4">
-                    {{ form_row(form.etp, {'required': false}) }}
-                </div>
-            </div>
+            </section>
 
+            <section class="pf-card" id="inclusion">
+                <h2 class="pf-card__title">Données à l’inclusion</h2>
+                <div class="pf-grid">
+                    <div>{{ form_row(form.diagnostic, {'required': false}) }}</div>
+                    <div>{{ form_row(form.dedate) }}</div>
+                    <div>{{ form_row(form.mode) }}</div>
+                    <div>{{ form_row(form.orientation, {'required': false}) }}</div>
+                    <div>{{ form_row(form.etpdecision, {'required': false}) }}</div>
+                    <div>{{ form_row(form.progetp, {'required': false}) }}</div>
+                    <div class="span-2">{{ form_row(form.precisions, {'required': false}) }}</div>
+                    <div class="span-2">{{ form_row(form.precisionsperso, {'required': false, 'attr': {'rows': 2}}) }}</div>
+                    <div class="span-2">{{ form_row(form.objectif, {'required': false, 'attr': {'rows': 2}}) }}</div>
+                </div>
+            </section>
 
+            <section class="pf-card" id="fin">
+                <div class="pf-card__head"><h2 class="pf-card__title">Données à la sortie</h2><span class="pf-card__hint">Renseigner la date de sortie fait passer le patient dans « Sortis »</span></div>
+                <div class="pf-grid">
+                    <div>{{ form_row(form.dentree, {'required': false}) }}</div>
+                    <div class="span-2">{{ form_row(form.motif, {'required': false}) }}</div>
+                    <div>{{ form_row(form.etp, {'required': false}) }}</div>
+                </div>
+            </section>
+
+            <section class="pf-card pf-parcours" id="parcours">
+                <h2 class="pf-card__title">Parcours éducatif</h2>
             <div class="separator">
                 <span id="consultations" class="separator-text">Consultations</span>
             </div>
@@ -1183,35 +1114,25 @@
             </section>
 
 
-            <div class="separator"></div>
-            <div class="row">
-                <div class="col-md-12">
-                    {{ form_row(form.offre, {'required': false}) }}
+            </section>
+
+            <section class="pf-card pf-de" id="diagnosticEducatif">
+                <div>
+                    <h2 class="pf-card__title">Diagnostic éducatif</h2>
+                    <p class="pf-card__hint">{{ patient.diagnosticEducatif ? 'Qu’est-ce qu’il fait, a, sait ? Qui est-il ?' : 'Pas encore réalisé.' }}</p>
                 </div>
-            </div>
+                <div class="pf-de__actions">
+                    <a href="{{ path('patient_vue_diagnostic', {'id': patient.id }) }}" class="btn btn-default">Voir la synthèse</a>
+                    <a href="{{ path('patient_edit_diagnostic', {'id': patient.id }) }}" class="btn btn-soft">{{ patient.diagnosticEducatif ? 'Modifier' : 'Commencer' }}</a>
+                </div>
+            </section>
 
-
-            <div class="separator">
-                <span id="diagnosticEducatif" class="separator-text">Diagnostic éducatif</span>
-            </div>
-            <div class="form-inline">
-                <a href="{{ path('patient_edit_diagnostic', {'id': patient.id }) }}"
-                   class="btn btn-primary">Modifier</a>
-                <a href="{{ path('patient_vue_diagnostic', {'id': patient.id }) }}" class="btn btn-primary">Voir</a>
-            </div>
-
-
-            <div class="separator"></div>
-            <div class="form-inline">
-                <a href="#" class="btn btn-default js-cd-back">
-                    <span class="glyphicon glyphicon-chevron-left"></span>
-                    Retour
-                </a>
-                <button type="button" class="btn btn-danger js-delete-patient">
-                    <span class="glyphicon glyphicon-trash"></span>
-                    Supprimer
-                </button>
-                {{ form_row(form.validation, {'attr': {'class': 'btn btn-primary'} }) }}
+            <div class="pf-actions">
+                <button type="button" class="btn btn-danger-outline js-delete-patient">Supprimer le patient</button>
+                <div class="pf-actions__right">
+                    <a href="{{ path('patient_list') }}" class="btn btn-default">Retour à la liste</a>
+                    {{ form_row(form.validation, {'attr': {'class': 'btn btn-primary'} }) }}
+                </div>
             </div>
 
             {{ form_row(form._token) }}
@@ -1223,6 +1144,7 @@
             </form>
         </div>
         <!-- End content -->
+        </div>
 
 
         <!-- Modal addRendezVous-->
@@ -2226,4 +2148,23 @@
     {# $(this).closest('tr').remove(); #}
     {# $('section#timeline-entretiens').load(location.href + ' #timeline-entretiens'); #}
 
+    <script>
+        // Sommaire : met en avant la section visible
+        (function () {
+            const links = document.querySelectorAll('.pf-toc__link');
+            const byId = {};
+            links.forEach(function (l) { byId[l.getAttribute('href').slice(1)] = l; });
+            const targets = Object.keys(byId).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+            if (!('IntersectionObserver' in window) || !targets.length) return;
+            const observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) {
+                        links.forEach(function (l) { l.classList.remove('is-active'); });
+                        byId[e.target.id].classList.add('is-active');
+                    }
+                });
+            }, {rootMargin: '-20% 0px -70% 0px'});
+            targets.forEach(function (t) { observer.observe(t); });
+        })();
+    </script>
 {% endblock %}
