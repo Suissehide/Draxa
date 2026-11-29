@@ -19,8 +19,11 @@
     <div class="page agenda">
 
         {# Barre des jours : un clic par jour #}
-        <div class="agenda__bar">
-            <h1 class="page-title">Agenda du jour</h1>
+        <div class="page-head agenda__bar">
+            <div class="page-head__main">
+                <h1 class="page-title">Agenda du jour</h1>
+                <p class="page-head__sub agenda__date js-day-label" aria-live="polite"></p>
+            </div>
             <div class="daybar">
                 <button type="button" class="daybar__nav js-week-prev" aria-label="Semaine précédente">{{ icons.icon('chevron-left') }}</button>
                 <div class="daybar__days js-days" role="group" aria-label="Jours de la semaine"></div>
@@ -34,7 +37,6 @@
                 <button type="button" class="btn btn-soft js-today">Aujourd’hui</button>
             </div>
         </div>
-        <p class="agenda__date js-day-label" aria-live="polite"></p>
 
         {# Filtres : cases colorées + légende #}
         <div class="agenda__filters">

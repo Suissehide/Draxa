@@ -18,16 +18,15 @@
 {% block page_content %}
 
     <div class="wrapper patient-page">
-        <p class="breadcrumb-lite"><a href="{{ path('patient_list') }}">Patients</a><span aria-hidden="true">/</span><span>{{ patient.nom|upper }} {{ patient.prenom }}</span></p>
         {% set nbConsultations = patient.rendezVous|filter(r => r.categorie == 'Consultation')|length %}
         {% set nbEntretiens = patient.rendezVous|filter(r => r.categorie == 'Entretien')|length %}
         {% set nbCoachings = patient.rendezVous|filter(r => r.categorie == 'Coaching')|length %}
         {% set nbAteliers = patient.rendezVous|filter(r => r.categorie == 'Atelier')|length %}
         {% set nbEducatives = patient.rendezVous|filter(r => r.categorie == 'Educative')|length %}
-        <header class="patient-head">
-            <div class="patient-head__id">
-                <div class="patient-head__title">
-                    <h1 id="top">{{ patient.nom|upper }} {{ patient.prenom }}</h1>
+        <div class="page-head patient-head">
+            <div class="page-head__main">
+                <div class="page-head__titlerow">
+                    <h1 class="page-title" id="top">{{ patient.nom|upper }} {{ patient.prenom }}</h1>
                     <span class="patient-head__tags">
                         {% if patient.progetp %}<span class="tag tag--prog">{{ patient.progetp }}</span>{% endif %}
                         {% if patient.divers %}<span class="tag tag--tf">Theraflow</span>{% endif %}
@@ -35,7 +34,7 @@
                         {% if patient.dentree %}<span class="tag tag--out">Sorti le {{ patient.dentree|date('d/m/Y') }}</span>{% endif %}
                     </span>
                 </div>
-                <div class="patient-head__meta">
+                <div class="page-head__sub patient-head__meta">
                     {% if patient.sexe or patient.date %}
                         <span>
                             {{- patient.sexe == 'homme' ? 'Mr' : (patient.sexe == 'femme' ? 'Mme' : '') -}}
@@ -47,13 +46,14 @@
                     {% if patient.soignantReferent %}<span>Référent : <strong>{{ patient.soignantReferent }}</strong></span>{% endif %}
                 </div>
             </div>
-            <div class="patient-head__actions">
+            <div class="page-head__actions">
                 {% if patient.dedate and not patient.dentree %}
                     <span class="patient-head__since">Dans le programme depuis<strong>{{ patient.dedate|date('d/m/Y') }}</strong></span>
                 {% endif %}
+                <a href="{{ path('patient_list') }}" class="btn btn-default btn-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Patients</a>
                 <button type="button" class="btn btn-primary js-cd-save">Enregistrer</button>
             </div>
-        </header>
+        </div>
         <div class="pf-layout">
         <nav class="pf-toc" aria-label="Sections de la fiche">
             <a href="#suivi" class="js-scrollTo pf-toc__link">Suivi</a>

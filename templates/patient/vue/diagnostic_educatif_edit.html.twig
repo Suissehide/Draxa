@@ -18,16 +18,17 @@
 {% block page_content %}
 
     <div class="wrapper">
-        <p class="breadcrumb-lite"><a href="{{ path('patient_list') }}">Patients</a><span aria-hidden="true">/</span><a href="{{ path('patient_vue', {'id': patient.id}) }}">{{ patient.nom|upper }} {{ patient.prenom }}</a><span aria-hidden="true">/</span><span>Diagnostic éducatif</span></p>
         <div class="page-head">
-            <h1 class="page-title" id="top">Diagnostic éducatif <span class="page-title__sub">{{ patient.nom|upper }} {{ patient.prenom }}</span></h1>
+            <div class="page-head__main">
+                <h1 class="page-title" id="top">Diagnostic éducatif <span class="page-title__sub">{{ patient.nom|upper }} {{ patient.prenom }}</span></h1>
+                <p class="page-head__sub">L’interrupteur à gauche de chaque champ indique s’il apparaît dans la synthèse.</p>
+            </div>
             <div class="page-head__actions">
-                <a href="{{ path('patient_vue', {'id': patient.id}) }}" class="btn btn-default">Retour à la fiche</a>
+                <a href="{{ path('patient_vue', {'id': patient.id}) }}" class="btn btn-default btn-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Fiche patient</a>
                 <a href="{{ path('patient_vue_diagnostic', {'id': patient.id}) }}" class="btn btn-default">Voir la synthèse</a>
                 <button type="button" class="btn btn-primary js-cd-save">Enregistrer</button>
             </div>
         </div>
-        <p class="page-head__hint">L’interrupteur à gauche de chaque champ indique s’il apparaît dans la synthèse.</p>
 
         <div class="content de-form">
 
