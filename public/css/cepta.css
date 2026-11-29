@@ -1115,3 +1115,61 @@ select.form-control::-ms-expand { display: none; }
 .btn-container #update { background: var(--brand); border-color: var(--brand); color: #fff; }
 .btn-container #update:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
 .cd-h-timeline .new { padding: 0; line-height: 0; text-indent: 0; overflow: hidden; } .cd-h-timeline .new .glyphicon { position: static; line-height: 1; }
+
+/* ======================================================================
+   Fiche patient : sommaire latéral + cartes
+   ====================================================================== */
+.patient-head__id { gap: 0; }
+.patient-head__since { display: flex; flex-direction: column; padding-right: 14px; margin-right: 4px; border-right: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.patient-head__since strong { font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pf-layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+.pf-toc { flex: 0 0 230px; position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.pf-toc__link { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.pf-toc__link:hover { background: var(--hover-tint); color: var(--ink); }
+.pf-toc__link.is-active { background: var(--brand-tint); color: var(--brand-dark); font-weight: 600; }
+.pf-toc__link span { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
+.pf-toc__sep { margin: 8px 10px 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pf-toc__sep:empty { margin: 4px 10px; border-top: 1px solid var(--line-2); }
+.patient-page .content.pf-content { flex: 1 1 600px; min-width: 0; background: transparent; border: 0; padding: 0; }
+.pf-content > form { display: flex; flex-direction: column; gap: 16px; }
+.pf-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 22px 8px; scroll-margin-top: 20px; }
+.pf-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
+.pf-card__head .pf-card__title { margin: 0; }
+.pf-card__title { margin: 0 0 12px; font-family: var(--font); font-size: 17px; font-weight: 600; color: var(--ink); }
+.pf-card__hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.pf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 14px; }
+.pf-grid > div { min-width: 0; }
+.pf-grid .span-2 { grid-column: span 2; }
+.pf-grid .span-4 { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-grid .span-2 { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .pf-toc { position: static; flex-basis: 100%; flex-direction: row; flex-wrap: wrap; } }
+.pf-grid textarea.form-control[rows="2"] { height: 64px; }
+/* Offre en cours : boutons radio en pastilles */
+.pf-offre .cntr, .pf-offre [id$="_offre"] { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-offre .radio { margin: 0; }
+.pf-offre .radio label, .pf-offre label.radio { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; margin: 0; border: 1px solid var(--field); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.pf-offre label.radio:has(input:checked), .pf-offre .radio label:has(input:checked) { background: var(--brand-tint); border-color: #9cc9dd; color: var(--brand-dark); }
+.pf-offre input[type="radio"] { margin: 0; accent-color: var(--brand); }
+/* Parcours éducatif : séparateurs internes allégés */
+.pf-parcours { padding-bottom: 18px; }
+.pf-parcours .separator { margin: 18px 0 6px; padding-top: 16px; border-top: 1px solid var(--line-2); scroll-margin-top: 20px; }
+.pf-parcours > .pf-card__title + .separator { margin-top: 0; padding-top: 0; border-top: 0; }
+.pf-parcours .separator-text { font-size: 15px; }
+.pf-de { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; }
+.pf-de .pf-card__title { margin-bottom: 4px; }
+.pf-de__actions { display: flex; gap: 8px; }
+.pf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0 8px; }
+.pf-actions__right { display: flex; align-items: center; gap: 8px; }
+.pf-actions .form-group { margin: 0; }
+/* L'ancienne règle « nav » (barre fixe du haut) ne doit plus s'appliquer */
+nav { position: static; height: auto; width: auto; background: none; box-shadow: none; z-index: auto; top: auto; left: auto; }
+.app-sidebar nav.sidebar { background: var(--surface); height: 100%; }
+nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1px solid var(--line); }
+.patient-head__id { flex-direction: column; align-items: flex-start; gap: 6px; }
+.patient-head__meta { margin-top: 0; }
+#patient_creation_form_offre.cntr { display: flex !important; flex-wrap: wrap; gap: 6px; }
+#patient_creation_form_offre .radio { margin: 0 !important; display: inline-flex !important; padding: 0 12px; height: 36px; align-items: center; border: 1px solid var(--field); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+#patient_creation_form_offre .radio .label { display: none; }
+#patient_creation_form_offre .radio:has(input:checked) { background: var(--brand-tint); border-color: #9cc9dd; color: var(--brand-dark); font-weight: 600; }
+#patient_creation_form_offre .radio:hover { border-color: #b9c3cc; }
+@media (max-width: 900px) { nav.pf-toc { position: static; } }
