@@ -1249,3 +1249,6 @@ nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1p
 .semaine-wrapper .semaine.open .semaine__general-info .semaine__delete:hover { background: var(--danger-tint) !important; }
 .semaine-wrapper .semaine__full .slot .slot__top { flex-wrap: wrap; row-gap: 2px; }
 .semaine-wrapper .semaine__full .slot .horaire { white-space: nowrap; }
+
+/* Connexion : message d'erreur (l'ancienne règle le remontait de 30 px sous le titre) */
+.auth .alert-msg { margin: -6px 0 18px; padding: 11px 14px; border: 1px solid var(--danger-line); border-radius: 12px; background: var(--danger-tint); color: #912018; font-size: 14px; font-weight: 500; line-height: 1.4; text-align: left; }
