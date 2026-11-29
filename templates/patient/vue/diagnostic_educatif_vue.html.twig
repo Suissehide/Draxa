@@ -9,7 +9,8 @@
 {% endblock %}
 
 {% block toolbar_component %}
-    <a class="cd cd-back" href="{{ path('patient_vue', {'id': patient.id}) }}" aria-label="Retour à la fiche" title="Retour à la fiche"><span class="glyphicon glyphicon-chevron-left"></span></a>
+    {% import '_icons.html.twig' as icons %}
+    <a class="cd cd-back" href="{{ path('patient_vue', {'id': patient.id}) }}" aria-label="Retour à la fiche patient" title="Fiche patient">{{ icons.icon('arrow-left', 20) }}</a>
 {% endblock %}
 
 {% block page_content %}

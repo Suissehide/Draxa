@@ -9,8 +9,9 @@
 {% endblock %}
 
 {% block toolbar_component %}
-    <button type="button" class="cd cd-save js-cd-save" aria-label="Enregistrer la fiche" title="Enregistrer la fiche"><span class="glyphicon glyphicon-floppy-disk"></span></button>
-    <a class="cd cd-back js-cd-back" href="#" aria-label="Retour" title="Retour"><span class="glyphicon glyphicon-chevron-left"></span></a>
+    {% import '_icons.html.twig' as icons %}
+    <a class="cd cd-back" href="{{ path('patient_list') }}" aria-label="Retour à la liste des patients" title="Liste des patients">{{ icons.icon('arrow-left', 20) }}</a>
+    <button type="button" class="cd cd-save js-cd-save" title="Enregistrer la fiche">{{ icons.icon('save', 19) }}<span>Enregistrer</span></button>
 {% endblock %}
 
 {% form_theme form 'form-theme.html.twig' %}
@@ -2149,22 +2150,29 @@
     {# $('section#timeline-entretiens').load(location.href + ' #timeline-entretiens'); #}
 
     <script>
-        // Sommaire : met en avant la section visible
+        // Sommaire : met en avant la section en cours de lecture (la dernière quand on est en bas de page)
         (function () {
-            const links = document.querySelectorAll('.pf-toc__link');
-            const byId = {};
-            links.forEach(function (l) { byId[l.getAttribute('href').slice(1)] = l; });
-            const targets = Object.keys(byId).map(function (id) { return document.getElementById(id); }).filter(Boolean);
-            if (!('IntersectionObserver' in window) || !targets.length) return;
-            const observer = new IntersectionObserver(function (entries) {
-                entries.forEach(function (e) {
-                    if (e.isIntersecting) {
-                        links.forEach(function (l) { l.classList.remove('is-active'); });
-                        byId[e.target.id].classList.add('is-active');
-                    }
-                });
-            }, {rootMargin: '-20% 0px -70% 0px'});
-            targets.forEach(function (t) { observer.observe(t); });
+            const links = Array.from(document.querySelectorAll('.pf-toc__link'));
+            const sections = links.map(function (l) { return document.getElementById(l.getAttribute('href').slice(1)); });
+            if (!links.length) return;
+            let ticking = false;
+            function update() {
+                ticking = false;
+                let current = 0;
+                const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+                if (atBottom) {
+                    current = links.length - 1;
+                } else {
+                    sections.forEach(function (section, i) {
+                        if (section && section.getBoundingClientRect().top <= 140) current = i;
+                    });
+                }
+                links.forEach(function (l, i) { l.classList.toggle('is-active', i === current); });
+            }
+            window.addEventListener('scroll', function () {
+                if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+            }, {passive: true});
+            update();
         })();
     </script>
 {% endblock %}
