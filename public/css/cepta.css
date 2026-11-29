@@ -1384,3 +1384,60 @@ nav.pf-toc { position: sticky; top: 20px; background: var(--surface); border: 1p
 @container (max-width: 110px) {
     .slot .horaire__end, .slot .slot__places, .slot .slot__type { display: none; }
 }
+
+/* ======================================================================
+   Lot 15
+   ====================================================================== */
+/* Offres : liste déroulante classique */
+select#patient_creation_form_offre { display: block !important; width: 100%; }
+
+/* Frise : rond de sélection centré sur la puce, flèches centrées sur le trait */
+.js .cd-h-timeline__line { top: 50px; height: 2px; }
+.js .cd-h-timeline__date::after { bottom: -12px; width: 26px; height: 26px; box-sizing: border-box; }
+.js .cd-h-timeline__date--selected::after { box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--brand-tint); }
+.js .cd-h-timeline__navigation, .cd-h-timeline .new { top: 51px; }
+.js .cd-h-timeline__navigation--prev { transform: translateY(-50%) rotate(180deg); }
+.js .cd-h-timeline__navigation--next, .cd-h-timeline .new { transform: translateY(-50%); }
+.js .cd-h-timeline__navigation::after { transform: translate(-65%, -50%) rotate(-45deg); }
+
+/* Boutons flottants : une pile en bas à droite, mêmes icônes, « Enregistrer » mis en avant */
+.toolbar { position: fixed; z-index: 50; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.toolbar .cd { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 46px; height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink-2); box-shadow: 0 6px 20px rgba(16, 24, 40, .14); opacity: 1; font: inherit; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s, opacity .2s, visibility .2s; }
+.toolbar .cd:hover { background: var(--hover-tint); color: var(--ink); }
+.toolbar .cd-top { order: 1; visibility: hidden; opacity: 0; }
+.toolbar .cd.cd-top--show { visibility: visible; opacity: 1; }
+.toolbar .cd-back { order: 2; }
+.toolbar .cd-save { order: 3; width: auto; padding: 0 18px 0 15px; border-color: var(--brand); background: var(--brand); color: #fff; font-size: 14px; font-weight: 600; }
+.toolbar .cd-save:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.toolbar .cd .glyphicon { top: 0; }
+
+/* Semaines & créneaux : la page tient dans la fenêtre, chaque colonne défile seule */
+.weeks-layout { height: calc(100vh - 108px); min-height: 480px; align-items: stretch; }
+.weeks-layout .week-list { position: static; height: 100%; max-height: none; }
+.weeks-layout .semaine-wrapper { height: 100%; min-height: 0; }
+.weeks-layout .semaine-wrapper > .semaine.open { display: flex !important; flex-direction: column; height: 100%; }
+.weeks-layout .semaine-wrapper > .semaine.open > .semaine__header { flex: none; }
+.weeks-layout .semaine-wrapper .semaine.open .semaine__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.weeks-layout .semaine-wrapper .semaine.open .semaine__full { flex: 1; min-height: 0; overflow: auto; }
+.weeks-layout .semaine__full .jour h3 { position: sticky; top: 0; z-index: 3; }
+.weeks-layout .semaine__full .hour-list { z-index: 4; }
+.weeks-layout .semaine__full .hour-list::before { content: ""; position: sticky; top: 0; display: block; height: 50px; margin-top: -50px; background: var(--surface); border-bottom: 1px solid var(--line); }
+@media (max-width: 1000px) { .weeks-layout { height: auto; } .weeks-layout .week-list { height: 320px; } }
+
+/* Lot 15b — floating toolbar: one horizontal group */
+.toolbar { flex-direction: row !important; align-items: center; gap: 4px; right: 24px !important; bottom: 24px !important; padding: 5px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); box-shadow: 0 8px 28px rgba(16,24,40,.16); }
+.toolbar:not(:has(.cd-back, .cd-save)):not(:has(.cd-top--show)) { visibility: hidden; }
+.toolbar:not(:has(.cd-back, .cd-save)) { padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.toolbar:not(:has(.cd-back, .cd-save)) .cd-top { border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(16,24,40,.14); }
+.toolbar .cd { width: 40px; height: 40px; border: 0; border-radius: 11px; background: transparent; box-shadow: none; }
+.toolbar:has(.cd-back, .cd-save) .cd-top { display: none; }
+.toolbar:has(.cd-back, .cd-save) .cd-top.cd-top--show { display: inline-flex; }
+.toolbar .cd-top { order: 1; }
+.toolbar .cd-back { order: 2; }
+.toolbar .cd-save { order: 3; margin-left: 4px; height: 40px; padding: 0 16px 0 13px; border-radius: 11px; }
+.toolbar .cd > span { margin: 0; font-size: 14px; font-weight: 600; color: inherit; }
+body:has(.toolbar .cd-save) .container { padding-bottom: 96px; }
+.toolbar .cd-save, .toolbar .cd-save:focus { background: var(--brand); color: #fff; }
+.toolbar .cd-save:hover { background: var(--brand-dark); color: #fff; }
+body:has(.sf-toolbar .sf-toolbarreset) .toolbar { bottom: 64px !important; }
+.toolbar .cd.cd-save { width: auto; padding: 0 16px 0 13px; gap: 8px; }

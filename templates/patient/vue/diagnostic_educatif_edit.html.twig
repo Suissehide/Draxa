@@ -9,8 +9,9 @@
 {% endblock %}
 
 {% block toolbar_component %}
-    <button type="button" class="cd cd-save js-cd-save" aria-label="Enregistrer" title="Enregistrer"><span class="glyphicon glyphicon-floppy-disk"></span></button>
-    <a class="cd cd-back" href="{{ path('patient_vue', {'id': patient.id}) }}" aria-label="Retour à la fiche" title="Retour à la fiche"><span class="glyphicon glyphicon-chevron-left"></span></a>
+    {% import '_icons.html.twig' as icons %}
+    <a class="cd cd-back" href="{{ path('patient_vue', {'id': patient.id}) }}" aria-label="Retour à la fiche patient" title="Fiche patient">{{ icons.icon('arrow-left', 20) }}</a>
+    <button type="button" class="cd cd-save js-cd-save" title="Enregistrer le diagnostic">{{ icons.icon('save', 19) }}<span>Enregistrer</span></button>
 {% endblock %}
 
 {% form_theme form 'patient/vue/form-theme_de.html.twig' %}

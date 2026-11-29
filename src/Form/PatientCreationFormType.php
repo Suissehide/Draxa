@@ -284,7 +284,7 @@ class PatientCreationFormType extends AbstractType
             ->add('offre', ChoiceType::class, array(
                 'label' => 'Offres',
                 'multiple' => false,
-                'expanded' => true,
+                'expanded' => false,
                 'attr' => [
                     'class' => 'cntr',
                 ],
