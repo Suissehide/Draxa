@@ -1,296 +1,300 @@
 {% extends 'layout.html.twig' %}
-
-{% block stylesheets %}
-{% endblock %}
+{% import '_icons.html.twig' as icons %}
 
 {% block title %}Soignants{% endblock %}
 
+{% macro row(soignant, actif, rank, slots) %}
+    {% import '_icons.html.twig' as icons %}
+    <li class="sg-row{{ actif ? '' : ' is-inactive' }}" data-id="{{ soignant.id }}" data-prenom="{{ soignant.prenom }}" data-nom="{{ soignant.nom }}" data-slots="{{ slots }}" {% if actif %}draggable="true"{% endif %}>
+        {% if actif %}
+            <span class="sg-row__grip" aria-hidden="true" title="Glisser pour réordonner">{{ icons.icon('grip', 18) }}</span>
+            <span class="sg-row__rank js-rank">{{ rank }}</span>
+        {% endif %}
+        <div class="sg-row__main">
+            <span class="sg-row__name js-name">{{ soignant.prenom }} <strong>{{ soignant.nom|upper }}</strong></span>
+            <span class="sg-row__meta js-meta">{{ slots ? slots ~ ' créneau' ~ (slots > 1 ? 'x' : '') : 'Aucun créneau' }}</span>
+        </div>
+        <form class="sg-edit js-edit-form" hidden>
+            <input type="text" class="form-control js-edit-prenom" aria-label="Prénom" placeholder="Prénom" required>
+            <input type="text" class="form-control js-edit-nom" aria-label="Nom" placeholder="Nom" required>
+            <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+            <button type="button" class="btn btn-default btn-sm js-edit-cancel">Annuler</button>
+        </form>
+        <div class="sg-row__actions">
+            {% if actif %}
+                <button type="button" class="sg-icon-btn js-up" aria-label="Monter {{ soignant.prenom }} {{ soignant.nom }}" title="Monter">{{ icons.icon('chevron-up', 18) }}</button>
+                <button type="button" class="sg-icon-btn js-down" aria-label="Descendre {{ soignant.prenom }} {{ soignant.nom }}" title="Descendre">{{ icons.icon('chevron-down', 18) }}</button>
+                <span class="sg-sep" aria-hidden="true"></span>
+            {% endif %}
+            <button type="button" class="sg-icon-btn js-edit" aria-label="Renommer {{ soignant.prenom }} {{ soignant.nom }}" title="Renommer">{{ icons.icon('edit', 17) }}</button>
+            <button type="button" class="sg-icon-btn sg-icon-btn--danger js-delete" aria-label="Supprimer {{ soignant.prenom }} {{ soignant.nom }}" title="Supprimer">{{ icons.icon('trash', 17) }}</button>
+            <button type="button" class="btn btn-default btn-sm sg-toggle js-toggle">{{ actif ? 'Désactiver' : 'Réactiver' }}</button>
+        </div>
+    </li>
+{% endmacro %}
+
 {% block page_content %}
-    <div class="page soignants-page">
+    <div class="page sg">
         <div class="page-head">
             <div class="page-head__main">
                 <h1 class="page-title">Soignants</h1>
-                <p class="page-head__sub">Les soignants actifs apparaissent dans les listes de créneaux, dans l’ordre ci-dessous. Cliquez sur un ou plusieurs noms pour les sélectionner, puis déplacez-les avec les flèches.</p>
-            </div>
-            <div class="page-head__actions">
-                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#soignantModal">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    Ajouter un soignant
-                </button>
+                <p class="page-head__sub">Les soignants actifs sont proposés dans les créneaux, dans l’ordre ci-dessous.</p>
             </div>
         </div>
 
-        <div class="soignant__wrapper">
-            <div id="actif" class="list-soignant">
-                <h2>Actifs <span class="list-soignant__count js-count-actif">{{ soignants|filter(s => s.status == true)|length }}</span></h2>
-                <ul>
-                    {% for soignant in soignants|sort((a, b) => a.priority <=> b.priority) %}
-                        {% if soignant.status == true %}
-                            <li class="soignant" data-id="{{ soignant.id }}" tabindex="0" role="button" aria-pressed="false">
-                                {{ soignant.prenom }} {{ soignant.nom }}
-                                <button type="button" class="moveup-btn" aria-label="Monter dans la liste" title="Monter dans la liste"><span
-                                            class="glyphicon glyphicon-chevron-up"></span></button>
-                                <button type="button" class="remove-btn" aria-label="Supprimer ce soignant" title="Supprimer ce soignant"><span
-                                            class="glyphicon glyphicon-remove"></span>
-                                </button>
-                            </li>
-                        {% endif %}
+        <section class="sg-card">
+            <form class="sg-add" id="sg-add" autocomplete="off">
+                <span class="sg-add__icon" aria-hidden="true">{{ icons.icon('plus', 18) }}</span>
+                <input type="text" class="form-control" id="sg-prenom" placeholder="Prénom" aria-label="Prénom du nouveau soignant" required>
+                <input type="text" class="form-control" id="sg-nom" placeholder="Nom" aria-label="Nom du nouveau soignant" required>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </form>
+            <p class="form-alert sg-add__error js-add-error" role="alert" hidden></p>
+
+            <div class="sg-group">
+                <div class="sg-group__head">
+                    <h2 class="sg-group__title">Actifs <span class="sg-count js-count-actif">{{ actifs|length }}</span></h2>
+                    <span class="sg-group__hint">Glissez-déposez ou utilisez les flèches pour changer l’ordre</span>
+                </div>
+                <ol class="sg-list" id="sg-actifs">
+                    {% for soignant in actifs %}
+                        {{ _self.row(soignant, true, loop.index, slotCounts[soignant.id] ?? 0) }}
+                    {% endfor %}
+                </ol>
+                <p class="sg-empty js-empty-actif" {% if actifs is not empty %}hidden{% endif %}>Aucun soignant actif : ajoutez-en un ci-dessus ou réactivez-en un.</p>
+            </div>
+
+            <details class="sg-group sg-group--inactive" {% if inactifs is not empty %}open{% endif %}>
+                <summary class="sg-group__head">
+                    <h2 class="sg-group__title">Inactifs <span class="sg-count js-count-inactif">{{ inactifs|length }}</span></h2>
+                    <span class="sg-group__hint">Masqués dans les créneaux, leurs créneaux passés restent intacts</span>
+                    <span class="sg-group__chev" aria-hidden="true">{{ icons.icon('chevron-down', 18) }}</span>
+                </summary>
+                <ul class="sg-list" id="sg-inactifs">
+                    {% for soignant in inactifs %}
+                        {{ _self.row(soignant, false, 0, slotCounts[soignant.id] ?? 0) }}
                     {% endfor %}
                 </ul>
-            </div>
-
-            <div class="soignant__btn-bar">
-                <button type="button" disabled class="btn btn-default js-remove" title="Rendre inactifs les soignants sélectionnés">Désactiver <span class="glyphicon glyphicon-chevron-right"></span></button>
-                <button type="button" disabled class="btn btn-default js-add" title="Rendre actifs les soignants sélectionnés"><span class="glyphicon glyphicon-chevron-left"></span> Réactiver</button>
-            </div>
-
-            <div id="inactif" class="list-soignant">
-                <h2>Inactifs <span class="list-soignant__count js-count-inactif">{{ soignants|filter(s => s.status == false)|length }}</span></h2>
-                <ul>
-                    {% for soignant in soignants %}
-                        {% if soignant.status == false %}
-                            <li class="soignant" data-id="{{ soignant.id }}" tabindex="0" role="button" aria-pressed="false">
-                                {{ soignant.prenom }} {{ soignant.nom }}
-                                <button type="button" class="moveup-btn" style="display: none" aria-label="Monter dans la liste" title="Monter dans la liste">
-                                    <span class="glyphicon glyphicon-chevron-up"></span>
-                                </button>
-                                <button type="button" class="remove-btn" aria-label="Supprimer ce soignant" title="Supprimer ce soignant">
-                                    <span class="glyphicon glyphicon-remove"></span>
-                                </button>
-                            </li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
-
+                <p class="sg-empty js-empty-inactif" {% if inactifs is not empty %}hidden{% endif %}>Aucun soignant inactif.</p>
+            </details>
+        </section>
     </div>
 
-    <!-- Modal addSoignant -->
-    <div id="soignantModal" class="modal fade" tabindex="-1" role="dialog">
-        <div class="modal-dialog">
-
-            <!-- Modal content-->
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">&times;</button>
-                    <h4 class="modal-title">Ajouter un soignant</h4>
-                </div>
-                <div class="modal-body">
-                    {{ form_start(soignantForm) }}
-                    {{ form_errors(soignantForm) }}
-                    {{ form_row(soignantForm.prenom) }}
-                    {{ form_row(soignantForm.nom) }}
-
-                    {{ form_row(soignantForm._token) }}
-                    {{ form_end(soignantForm, {'render_rest' : false}) }}
-                    <p class="form-alert js-modal-error" role="alert" hidden></p>
-                    <button type="button" id="soignant_add" class="btn btn-primary btn-block">Ajouter</button>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-default pull-left" data-dismiss="modal">
-                        <span class="glyphicon glyphicon-remove"></span>
-                        Annuler
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    {# Modèles de ligne pour les ajouts et changements de statut #}
+    <template id="sg-row-actif">{{ _self.row({id: '__ID__', prenom: '__PRENOM__', nom: '__NOM__'}, true, 0, 0) }}</template>
+    <template id="sg-row-inactif">{{ _self.row({id: '__ID__', prenom: '__PRENOM__', nom: '__NOM__'}, false, 0, 0) }}</template>
 {% endblock page_content %}
 
 {% block javascripts %}
+<script>
+(function () {
+    const $actifs = $('#sg-actifs'), $inactifs = $('#sg-inactifs');
+    const URL = {
+        add: "{{ path('soignant_add') }}",
+        edit: "{{ path('soignant_edit', {id: 0}) }}".replace('/0/', '/__ID__/'),
+        del: "{{ path('soignant_delete', {id: 0}) }}".replace(/0$/, '__ID__'),
+        status: "{{ path('status_update') }}",
+        priority: "{{ path('soignant_priority') }}"
+    };
+    const fullName = $row => $row.data('prenom') + ' ' + String($row.data('nom')).toUpperCase();
 
-    <script type="text/javascript">
+    function slotsLabel(n) { return n ? n + ' créneau' + (n > 1 ? 'x' : '') : 'Aucun créneau'; }
 
-        $('.list-soignant .soignant:first-child .moveup-btn').hide();
+    function buildRow(id, prenom, nom, actif, slots) {
+        const tpl = document.getElementById(actif ? 'sg-row-actif' : 'sg-row-inactif').innerHTML;
+        const $row = $(tpl.replaceAll('__ID__', escapeHtml(id)).replaceAll('__PRENOM__', escapeHtml(prenom)).replaceAll('__NOM__', escapeHtml(nom)).replaceAll(escapeHtml('__NOM__'.toUpperCase()), escapeHtml(String(nom).toUpperCase())));
+        $row.attr('data-prenom', prenom).attr('data-nom', nom).data('prenom', prenom).data('nom', nom).data('slots', slots || 0);
+        $row.find('.js-name').html(escapeHtml(prenom) + ' <strong>' + escapeHtml(String(nom).toUpperCase()) + '</strong>');
+        $row.find('.js-meta').text(slotsLabel(slots || 0));
+        return $row;
+    }
 
-        $('#actif').on('click', '.moveup-btn', function (e) {
-            e.stopPropagation();
-            let index = ($(this).parent()).index()
-            $(this).parent().insertBefore('#actif li:eq(' + (index - 1) + ')');
+    function refresh() {
+        $actifs.children('.sg-row').each(function (i) {
+            $(this).find('.js-rank').text(i + 1);
+            $(this).find('.js-up').prop('disabled', i === 0);
+            $(this).find('.js-down').prop('disabled', i === $actifs.children('.sg-row').length - 1);
+        });
+        const na = $actifs.children('.sg-row').length, ni = $inactifs.children('.sg-row').length;
+        $('.js-count-actif').text(na);
+        $('.js-count-inactif').text(ni);
+        $('.js-empty-actif').prop('hidden', na > 0);
+        $('.js-empty-inactif').prop('hidden', ni > 0);
+    }
+    refresh();
 
-            $.ajax({
-                url: "{{ path('status_priority_swap') }}",
-                type: "POST",
-                dataType: "json",
-                data: {
-                    "soignant1": $('#actif li:eq(' + (index - 1) + ')').attr('data-id'),
-                    "soignant2": $('#actif li:eq(' + index + ')').attr('data-id'),
-                },
-                success: function (resp) {
-                    if (resp) {
-                        $('#actif .soignant .moveup-btn').show();
-                        $('#actif .soignant:first-child .moveup-btn').hide();
-                    } else {
-                        errorAlert();
-                    }
+    function flash($row) {
+        $row.removeClass('is-flash');
+        void $row[0].offsetWidth;
+        $row.addClass('is-flash');
+    }
+
+    /* ---------- Ordre ---------- */
+    let orderBefore = null;
+    function currentOrder() { return $actifs.children('.sg-row').map(function () { return $(this).data('id'); }).get(); }
+    function saveOrder() {
+        const order = currentOrder();
+        if (orderBefore && orderBefore.join() === order.join()) return;
+        const previous = orderBefore;
+        orderBefore = order;
+        $.ajax({
+            url: URL.priority, type: 'POST', dataType: 'json', data: { soignants: order },
+            error: function () {
+                errorAlert('Le nouvel ordre n\'a pas été enregistré. Rechargez la page.');
+                if (previous) { previous.forEach(id => $actifs.append($actifs.children('[data-id="' + id + '"]'))); orderBefore = previous; refresh(); }
+            }
+        });
+    }
+    orderBefore = currentOrder();
+
+    $actifs.on('click', '.js-up, .js-down', function () {
+        const $row = $(this).closest('.sg-row');
+        const up = $(this).hasClass('js-up');
+        if (up) $row.prev('.sg-row').before($row); else $row.next('.sg-row').after($row);
+        refresh();
+        flash($row);
+        $row.find(up ? '.js-up' : '.js-down').filter(':enabled').trigger('focus');
+        if (!$row.find(up ? '.js-up' : '.js-down').is(':enabled')) $row.find(up ? '.js-down' : '.js-up').trigger('focus');
+        saveOrder();
+    });
+
+    // Glisser-déposer (souris) ; le clavier passe par les flèches.
+    let $dragged = null;
+    $actifs.on('dragstart', '.sg-row', function (e) {
+        if ($(e.target).closest('input, button').length) return;
+        $dragged = $(this).addClass('is-dragging');
+        e.originalEvent.dataTransfer.effectAllowed = 'move';
+        e.originalEvent.dataTransfer.setData('text/plain', $dragged.data('id'));
+    });
+    $actifs.on('dragover', '.sg-row', function (e) {
+        if (!$dragged) return;
+        e.preventDefault();
+        const rect = this.getBoundingClientRect();
+        const after = e.originalEvent.clientY > rect.top + rect.height / 2;
+        if (this !== $dragged[0]) { after ? $(this).after($dragged) : $(this).before($dragged); refresh(); }
+    });
+    $actifs.on('dragend', '.sg-row', function () {
+        if (!$dragged) return;
+        $dragged.removeClass('is-dragging');
+        flash($dragged);
+        $dragged = null;
+        saveOrder();
+    });
+
+    /* ---------- Ajout ---------- */
+    $('#sg-add').on('submit', function (e) {
+        e.preventDefault();
+        const prenom = $.trim($('#sg-prenom').val()), nom = $.trim($('#sg-nom').val());
+        const $err = $('.js-add-error').prop('hidden', true);
+        if (!prenom || !nom) { $err.text('Renseignez le prénom et le nom.').prop('hidden', false); return; }
+        const $btn = $(this).find('button[type=submit]').prop('disabled', true);
+        $.ajax({
+            url: URL.add, type: 'POST', dataType: 'json', data: { prenom: prenom, nom: nom },
+            success: function (id) {
+                const $row = buildRow(id, prenom, nom, true, 0);
+                $actifs.append($row);
+                orderBefore = currentOrder();
+                refresh();
+                flash($row);
+                $('#sg-prenom, #sg-nom').val('');
+                $('#sg-prenom').trigger('focus');
+                successAlert(prenom + ' ' + nom.toUpperCase() + ' ajouté(e) en fin de liste.');
+            },
+            error: function () { $err.text('L\'ajout n\'a pas été enregistré. Réessayez ou rechargez la page.').prop('hidden', false); },
+            complete: function () { $btn.prop('disabled', false); }
+        });
+    });
+
+    /* ---------- Activer / désactiver ---------- */
+    $('.sg-card').on('click', '.js-toggle', function () {
+        const $row = $(this).closest('.sg-row');
+        const activate = $row.hasClass('is-inactive');
+        const $btn = $(this).prop('disabled', true);
+        $.ajax({
+            url: URL.status, type: 'POST', dataType: 'json', data: { soignants: [$row.data('id')], status: activate ? 'true' : 'false' },
+            success: function () {
+                const $new = buildRow($row.data('id'), $row.data('prenom'), $row.data('nom'), activate, $row.data('slots'));
+                $row.remove();
+                if (activate) {
+                    $actifs.append($new);
+                } else {
+                    // Inactifs triés par nom
+                    const key = r => (String($(r).data('nom')) + ' ' + $(r).data('prenom')).toLocaleLowerCase('fr');
+                    const next = $inactifs.children('.sg-row').filter(function () { return key(this) > key($new[0]); }).first();
+                    next.length ? next.before($new) : $inactifs.append($new);
+                    $('.sg-group--inactive').prop('open', true);
                 }
-            });
-        });
-
-
-        /* */
-
-        $('.list-soignant').on('click', '.soignant', function (e) {
-            $(this).toggleClass('selected').attr('aria-pressed', $(this).hasClass('selected') ? 'true' : 'false');
-            updateTransfertButtons();
-        }).on('keydown', '.soignant', function (e) {
-            if ((e.key === 'Enter' || e.key === ' ') && e.target === this) {
-                e.preventDefault();
-                $(this).trigger('click');
-            }
-        });
-
-        function updateTransfertButtons() {
-            if ($('#inactif .soignant.selected').length > 0)
-                toggleButton($('.js-add'), true);
-            else
-                toggleButton($('.js-add'), false);
-
-            if ($('#actif .soignant.selected').length > 0)
-                toggleButton($('.js-remove'), true);
-            else
-                toggleButton($('.js-remove'), false);
-        }
-
-        function toggleButton(obj, bool) {
-            if (bool) {
-                obj.prop("disabled", false);
-                obj.addClass('active');
-            } else {
-                obj.prop("disabled", true);
-                obj.removeClass('active');
-            }
-        }
-
-        $('.js-add').click(function () {
-            soignantUpdate(true);
-        });
-
-        $('.js-remove').click(function () {
-            soignantUpdate(false);
-        });
-
-        function soignantUpdate(status) {
-            let soignants = [];
-
-            if (status) {
-                $('#inactif .soignant.selected').each(function () {
-                    soignants.push($(this).data('id'));
+                orderBefore = currentOrder();
+                refresh();
+                flash($new);
+                toast({
+                    type: 'success',
+                    message: fullName($new) + (activate ? ' réactivé(e), en fin de liste.' : ' désactivé(e).'),
+                    action: { label: 'Annuler', onClick: function () { $new.find('.js-toggle').trigger('click'); } }
                 });
-            } else {
-                $('#actif .soignant.selected').each(function () {
-                    soignants.push($(this).data('id'));
+            },
+            error: function () { errorAlert('Le changement de statut n\'a pas été enregistré.'); $btn.prop('disabled', false); }
+        });
+    });
+
+    /* ---------- Renommer ---------- */
+    $('.sg-card').on('click', '.js-edit', function () {
+        const $row = $(this).closest('.sg-row');
+        $row.addClass('is-editing').attr('draggable', 'false');
+        $row.find('.js-edit-prenom').val($row.data('prenom'));
+        $row.find('.js-edit-nom').val($row.data('nom'));
+        $row.find('.js-edit-form').prop('hidden', false);
+        $row.find('.js-edit-prenom').trigger('focus').trigger('select');
+    });
+    function closeEdit($row) {
+        $row.removeClass('is-editing').find('.js-edit-form').prop('hidden', true);
+        if (!$row.hasClass('is-inactive')) $row.attr('draggable', 'true');
+        $row.find('.js-edit').trigger('focus');
+    }
+    $('.sg-card').on('click', '.js-edit-cancel', function () { closeEdit($(this).closest('.sg-row')); });
+    $('.sg-card').on('keydown', '.js-edit-form', function (e) { if (e.key === 'Escape') closeEdit($(this).closest('.sg-row')); });
+    $('.sg-card').on('submit', '.js-edit-form', function (e) {
+        e.preventDefault();
+        const $row = $(this).closest('.sg-row');
+        const prenom = $.trim($row.find('.js-edit-prenom').val()), nom = $.trim($row.find('.js-edit-nom').val());
+        if (!prenom || !nom) { errorAlert('Le prénom et le nom sont obligatoires.'); return; }
+        $.ajax({
+            url: URL.edit.replace('__ID__', $row.data('id')), type: 'POST', dataType: 'json', data: { prenom: prenom, nom: nom },
+            success: function () {
+                $row.attr('data-prenom', prenom).attr('data-nom', nom).data('prenom', prenom).data('nom', nom);
+                $row.find('.js-name').html(escapeHtml(prenom) + ' <strong>' + escapeHtml(nom.toUpperCase()) + '</strong>');
+                closeEdit($row);
+                flash($row);
+                successAlert('Soignant renommé : ' + prenom + ' ' + nom.toUpperCase() + '.');
+            },
+            error: function () { errorAlert('Le nouveau nom n\'a pas été enregistré.'); }
+        });
+    });
+
+    /* ---------- Supprimer ---------- */
+    $('.sg-card').on('click', '.js-delete', function () {
+        const $row = $(this).closest('.sg-row');
+        const slots = $row.data('slots');
+        confirmAction({
+            title: 'Supprimer ' + fullName($row) + ' ?',
+            message: slots
+                ? 'Ses ' + slotsLabel(slots) + ' resteront dans l\'agenda, sans soignant. Pour le retirer des listes en gardant l\'historique, désactivez-le plutôt.'
+                : 'Ce soignant sera supprimé définitivement.',
+            confirmLabel: 'Supprimer',
+            onConfirm: function () {
+                $.ajax({
+                    url: URL.del.replace('__ID__', $row.data('id')), type: 'DELETE', dataType: 'json',
+                    success: function (ok) {
+                        if (!ok) { errorAlert('Impossible de supprimer ce soignant.'); return; }
+                        $row.addClass('is-removing');
+                        setTimeout(function () { $row.remove(); orderBefore = currentOrder(); refresh(); }, 200);
+                        successAlert(fullName($row) + ' supprimé(e).');
+                    },
+                    error: function () { errorAlert('Impossible de supprimer ce soignant.'); }
                 });
             }
-
-            $.ajax({
-                url: "{{ path('status_update') }}",
-                type: "POST",
-                dataType: "json",
-                data: {
-                    "soignants": soignants,
-                    "status": status,
-                },
-                success: function (resp) {
-                    if (resp) {
-                        if (status) {
-                            $('#inactif li.soignant.selected .moveup-btn').show();
-                            $('#inactif li.soignant.selected').appendTo('#actif ul');
-                        } else {
-                            $('#actif li.soignant.selected .moveup-btn').hide();
-                            $('#actif li.soignant.selected').appendTo('#inactif ul');
-                        }
-                        $('.soignant.selected').removeClass('selected').attr('aria-pressed', 'false');
-                        updateTransfertButtons();
-                    } else {
-                        errorAlert();
-                    }
-                }
-            });
-        }
-
-
-        $('#soignant_add').click(function () {
-            var nom = $('#soignant_nom').val();
-            var prenom = $('#soignant_prenom').val();
-            const button = $(this);
-            const modalError = $('#soignantModal .js-modal-error');
-
-            // La modale reste ouverte tant que l'ajout n'a pas réussi, pour pouvoir corriger.
-            if (!nom.trim() || !prenom.trim()) {
-                modalError.text('Renseignez le prénom et le nom.').prop('hidden', false);
-                return;
-            }
-            modalError.prop('hidden', true);
-            button.prop('disabled', true);
-
-            $.ajax({
-                url: "{{ path('soignant_add') }}",
-                type: "POST",
-                dataType: "json",
-                data: {
-                    "nom": nom,
-                    "prenom": prenom,
-                },
-                success: function (resp) {
-                    if (resp) {
-                        $('#actif ul')
-                            .append(`<li class="soignant" data-id="` + escapeHtml(resp) + `" tabindex="0" role="button" aria-pressed="false">` + escapeHtml(prenom) + ' ' + escapeHtml(nom) + `<button type="button" class="moveup-btn" aria-label="Monter dans la liste" title="Monter dans la liste"><span class="glyphicon glyphicon-chevron-up"></span></button><button type="button" class="remove-btn" aria-label="Supprimer ce soignant" title="Supprimer ce soignant"><span class="glyphicon glyphicon-remove"></span></button></li>`);
-                        $('#soignant_nom, #soignant_prenom').val('');
-                        $('#soignantModal').modal('hide');
-                        successAlert('Soignant ' + prenom + ' ' + nom + ' ajouté.');
-                    } else {
-                        modalError.text('Impossible d\'ajouter ce soignant.').prop('hidden', false);
-                    }
-                },
-                error: function () {
-                    modalError.text('L\'ajout n\'a pas été enregistré. Réessayez ou rechargez la page.').prop('hidden', false);
-                },
-                complete: function () {
-                    button.prop('disabled', false);
-                }
-            });
         });
-
-        $('.list-soignant').on('click', '.remove-btn', function (e) {
-            e.stopPropagation();
-            let soignant = $(this).parents('.soignant');
-            let id = soignant.data('id');
-            confirmAction({
-                message: 'Supprimer définitivement « ' + soignant.text().trim() + ' » ?',
-                onConfirm: function () {
-                    let url = "{{ path('soignant_delete', { 'id': 'soignant_id' }) }}";
-                    url = url.replace("soignant_id", id);
-                    $.ajax({
-                        url: url,
-                        type: "DELETE",
-                        dataType: "json",
-                        data: {},
-                        success: function (resp) {
-                            if (resp) {
-                                soignant.remove();
-                                successAlert('Soignant supprimé.');
-                            } else {
-                                errorAlert('Impossible de supprimer ce soignant.');
-                            }
-                        }
-                    });
-                }
-            });
-        });
-
-
-
-
-
-        // Compteurs Actifs / Inactifs, tenus à jour à chaque déplacement, ajout ou suppression
-        function updateSoignantCounts() {
-            $('.js-count-actif').text($('#actif li.soignant').length);
-            $('.js-count-inactif').text($('#inactif li.soignant').length);
-        }
-        new MutationObserver(updateSoignantCounts).observe(document.querySelector('.soignant__wrapper'), {childList: true, subtree: true});
-    </script>
-
+    });
+})();
+</script>
 {% endblock %}
