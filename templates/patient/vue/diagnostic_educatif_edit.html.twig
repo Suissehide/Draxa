@@ -16,6 +16,12 @@
 
 {% form_theme form 'patient/vue/form-theme_de.html.twig' %}
 
+{% block page_toasts %}
+    {% if form.vars.submitted and not form.vars.valid %}
+        <script type="application/json" class="js-toast-data">{{ [{type: 'danger', title: 'Formulaire non enregistré', message: 'Certains champs sont invalides : corrigez les champs signalés en rouge puis enregistrez à nouveau.'}]|json_encode|raw }}</script>
+    {% endif %}
+{% endblock %}
+
 {% block page_content %}
 
     <div class="wrapper">

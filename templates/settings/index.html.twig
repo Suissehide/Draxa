@@ -229,7 +229,7 @@
                     {{ form_start(slotForm) }}
                     {{ form_errors(slotForm) }}
 
-                    <p class="text-danger js-modal-error" role="alert" hidden></p>
+                    <p class="form-alert js-modal-error" role="alert" hidden></p>
 
                     <h3 data-date="">12 Mars 1997</h3>
 
@@ -583,6 +583,7 @@
 
                         semaineResetError();
                         localStorage.setItem('settingsOpenWeek', resp);
+                        toastAfterReload('success', 'Semaine ajoutée.');
                         window.location.reload();
                     } else {
                         errorAlert('Impossible d\'ajouter la semaine.');
@@ -656,6 +657,7 @@
 
                                 updateDatepicker();
                                 localStorage.removeItem('settingsOpenWeek');
+                                toastAfterReload('success', 'Semaine supprimée.');
                                 window.location.reload();
                             } else {
                                 errorAlert('Impossible de supprimer cette semaine.');
@@ -725,12 +727,13 @@
                             $('#semaineModal form')[0].reset();
                         })
                         localStorage.setItem('settingsOpenWeek', res.id);
+                        toastAfterReload('success', 'Semaine dupliquée : la copie est ouverte.');
                         window.location.reload();
                     } else {
-                        errorAlert('Impossible de dupliquer ce créneau.');
+                        errorAlert('Impossible de dupliquer cette semaine.');
                     }
                 }, error: function (err) {
-                    errorAlert('Impossible de dupliquer ce créneau.');
+                    errorAlert('Impossible de dupliquer cette semaine.');
                 }
             });
         });
@@ -1074,6 +1077,7 @@
                         $('#slotModal form')[0].reset();
                         $('#slotModal').modal('hide');
                         displaySlot();
+                        successAlert('Créneau ajouté.');
                     } else {
                         slotModalError('Impossible d\'ajouter le créneau.');
                     }
@@ -1181,6 +1185,7 @@
                         $('.semaine-wrapper .jour[data-date="' + date + '"]').append(slot);
                         $('#slotModal').modal('hide');
                         displaySlot();
+                        successAlert('Créneau modifié.');
                     } else {
                         slotModalError('Impossible de modifier le créneau.');
                     }
@@ -1213,6 +1218,7 @@
                             if (resp) {
                                 $('.slot[data-id="' + id + '"]').remove();
                                 displaySlot();
+                                successAlert('Créneau supprimé.');
                             } else {
                                 errorAlert('Impossible de supprimer ce créneau.');
                             }
@@ -1242,6 +1248,7 @@
                         newSlot.find('.horaire').text(res.debut + ' - ' + res.fin);
                         $('.slot[data-id="' + id + '"]').parents('.jour').append(newSlot);
                         displaySlot();
+                        successAlert('Créneau dupliqué.');
                     } else {
                         errorAlert('Impossible de dupliquer ce créneau.');
                     }

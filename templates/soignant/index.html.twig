@@ -84,7 +84,7 @@
 
                     {{ form_row(soignantForm._token) }}
                     {{ form_end(soignantForm, {'render_rest' : false}) }}
-                    <p class="text-danger js-modal-error" role="alert" hidden></p>
+                    <p class="form-alert js-modal-error" role="alert" hidden></p>
                     <button type="button" id="soignant_add" class="btn btn-primary btn-block">Ajouter</button>
                 </div>
                 <div class="modal-footer">
@@ -240,6 +240,7 @@
                             .append(`<li class="soignant" data-id="` + escapeHtml(resp) + `" tabindex="0" role="button" aria-pressed="false">` + escapeHtml(prenom) + ' ' + escapeHtml(nom) + `<button type="button" class="moveup-btn" aria-label="Monter dans la liste" title="Monter dans la liste"><span class="glyphicon glyphicon-chevron-up"></span></button><button type="button" class="remove-btn" aria-label="Supprimer ce soignant" title="Supprimer ce soignant"><span class="glyphicon glyphicon-remove"></span></button></li>`);
                         $('#soignant_nom, #soignant_prenom').val('');
                         $('#soignantModal').modal('hide');
+                        successAlert('Soignant ' + prenom + ' ' + nom + ' ajouté.');
                     } else {
                         modalError.text('Impossible d\'ajouter ce soignant.').prop('hidden', false);
                     }
@@ -270,6 +271,7 @@
                         success: function (resp) {
                             if (resp) {
                                 soignant.remove();
+                                successAlert('Soignant supprimé.');
                             } else {
                                 errorAlert('Impossible de supprimer ce soignant.');
                             }
