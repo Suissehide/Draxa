@@ -157,13 +157,13 @@ class SmokeTest extends WebTestCase
 
         // Soignants, todo, export, 404.
         $this->assertTrue($this->ajax('POST', '/soignant/update', ['soignants' => [1], 'status' => 'true']));
-        $newId = $this->ajax('POST', '/soignant/add', ['prenom' => ' Léa ', 'nom' => 'Martin']);
+        $newId = $this->ajax('POST', '/soignant/add', ['libelle' => ' Diététicienne ']);
         $this->assertIsInt($newId);
-        $this->assertTrue($this->ajax('POST', '/soignant/' . $newId . '/edit', ['prenom' => 'Léa', 'nom' => 'Martins']));
+        $this->assertTrue($this->ajax('POST', '/soignant/' . $newId . '/edit', ['libelle' => 'Enseignant APA']));
         $this->assertTrue($this->ajax('POST', '/soignant/priority', ['soignants' => [$newId, 1]]));
         $this->client->request('GET', '/soignant/');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('#sg-actifs .sg-row:first-child', 'MARTINS');
+        $this->assertSelectorTextContains('#sg-actifs .sg-row:first-child', 'Enseignant APA');
         $this->assertTrue($this->ajax('DELETE', '/soignant/' . $newId));
         $id = $this->ajax('POST', '/todo/add', ['description' => '<b>x</b>']);
         $this->assertTrue($this->ajax('POST', '/todo/enable', ['taskId' => $id, 'enable' => 'true']));

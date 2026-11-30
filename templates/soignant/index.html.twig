@@ -5,29 +5,29 @@
 
 {% macro row(soignant, actif, rank, slots) %}
     {% import '_icons.html.twig' as icons %}
-    <li class="sg-row{{ actif ? '' : ' is-inactive' }}" data-id="{{ soignant.id }}" data-prenom="{{ soignant.prenom }}" data-nom="{{ soignant.nom }}" data-slots="{{ slots }}" {% if actif %}draggable="true"{% endif %}>
+    {% set libelle = soignant.libelle %}
+    <li class="sg-row{{ actif ? '' : ' is-inactive' }}" data-id="{{ soignant.id }}" data-libelle="{{ libelle }}" data-slots="{{ slots }}" {% if actif %}draggable="true"{% endif %}>
         {% if actif %}
             <span class="sg-row__grip" aria-hidden="true" title="Glisser pour réordonner">{{ icons.icon('grip', 18) }}</span>
             <span class="sg-row__rank js-rank">{{ rank }}</span>
         {% endif %}
         <div class="sg-row__main">
-            <span class="sg-row__name js-name">{{ soignant.prenom }} <strong>{{ soignant.nom|upper }}</strong></span>
+            <span class="sg-row__name js-name">{{ libelle }}</span>
             <span class="sg-row__meta js-meta">{{ slots ? slots ~ ' créneau' ~ (slots > 1 ? 'x' : '') : 'Aucun créneau' }}</span>
         </div>
         <form class="sg-edit js-edit-form" hidden>
-            <input type="text" class="form-control js-edit-prenom" aria-label="Prénom" placeholder="Prénom" required>
-            <input type="text" class="form-control js-edit-nom" aria-label="Nom" placeholder="Nom" required>
+            <input type="text" class="form-control js-edit-libelle" aria-label="Intitulé du rôle" placeholder="Rôle (ex. IDE, Diététicienne…)" maxlength="255" required>
             <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
             <button type="button" class="btn btn-default btn-sm js-edit-cancel">Annuler</button>
         </form>
         <div class="sg-row__actions">
             {% if actif %}
-                <button type="button" class="sg-icon-btn js-up" aria-label="Monter {{ soignant.prenom }} {{ soignant.nom }}" title="Monter">{{ icons.icon('chevron-up', 18) }}</button>
-                <button type="button" class="sg-icon-btn js-down" aria-label="Descendre {{ soignant.prenom }} {{ soignant.nom }}" title="Descendre">{{ icons.icon('chevron-down', 18) }}</button>
+                <button type="button" class="sg-icon-btn js-up" aria-label="Monter {{ libelle }}" title="Monter">{{ icons.icon('chevron-up', 18) }}</button>
+                <button type="button" class="sg-icon-btn js-down" aria-label="Descendre {{ libelle }}" title="Descendre">{{ icons.icon('chevron-down', 18) }}</button>
                 <span class="sg-sep" aria-hidden="true"></span>
             {% endif %}
-            <button type="button" class="sg-icon-btn js-edit" aria-label="Renommer {{ soignant.prenom }} {{ soignant.nom }}" title="Renommer">{{ icons.icon('edit', 17) }}</button>
-            <button type="button" class="sg-icon-btn sg-icon-btn--danger js-delete" aria-label="Supprimer {{ soignant.prenom }} {{ soignant.nom }}" title="Supprimer">{{ icons.icon('trash', 17) }}</button>
+            <button type="button" class="sg-icon-btn js-edit" aria-label="Renommer {{ libelle }}" title="Renommer">{{ icons.icon('edit', 17) }}</button>
+            <button type="button" class="sg-icon-btn sg-icon-btn--danger js-delete" aria-label="Supprimer {{ libelle }}" title="Supprimer">{{ icons.icon('trash', 17) }}</button>
             <button type="button" class="btn btn-default btn-sm sg-toggle js-toggle">{{ actif ? 'Désactiver' : 'Réactiver' }}</button>
         </div>
     </li>
@@ -38,15 +38,14 @@
         <div class="page-head">
             <div class="page-head__main">
                 <h1 class="page-title">Soignants</h1>
-                <p class="page-head__sub">Les soignants actifs sont proposés dans les créneaux, dans l’ordre ci-dessous.</p>
+                <p class="page-head__sub">Les rôles des soignants (IDE, diététicienne, enseignant APA…). Les rôles actifs sont proposés dans les créneaux, dans l’ordre ci-dessous.</p>
             </div>
         </div>
 
         <section class="sg-card">
             <form class="sg-add" id="sg-add" autocomplete="off">
                 <span class="sg-add__icon" aria-hidden="true">{{ icons.icon('plus', 18) }}</span>
-                <input type="text" class="form-control" id="sg-prenom" placeholder="Prénom" aria-label="Prénom du nouveau soignant" required>
-                <input type="text" class="form-control" id="sg-nom" placeholder="Nom" aria-label="Nom du nouveau soignant" required>
+                <input type="text" class="form-control" id="sg-libelle" placeholder="Nouveau rôle (ex. IDE, Diététicienne, Enseignant APA…)" aria-label="Intitulé du nouveau rôle" maxlength="255" required>
                 <button type="submit" class="btn btn-primary">Ajouter</button>
             </form>
             <p class="form-alert sg-add__error js-add-error" role="alert" hidden></p>
@@ -61,7 +60,7 @@
                         {{ _self.row(soignant, true, loop.index, slotCounts[soignant.id] ?? 0) }}
                     {% endfor %}
                 </ol>
-                <p class="sg-empty js-empty-actif" {% if actifs is not empty %}hidden{% endif %}>Aucun soignant actif : ajoutez-en un ci-dessus ou réactivez-en un.</p>
+                <p class="sg-empty js-empty-actif" {% if actifs is not empty %}hidden{% endif %}>Aucun rôle actif : ajoutez-en un ci-dessus ou réactivez-en un.</p>
             </div>
 
             <details class="sg-group sg-group--inactive" {% if inactifs is not empty %}open{% endif %}>
@@ -75,14 +74,14 @@
                         {{ _self.row(soignant, false, 0, slotCounts[soignant.id] ?? 0) }}
                     {% endfor %}
                 </ul>
-                <p class="sg-empty js-empty-inactif" {% if inactifs is not empty %}hidden{% endif %}>Aucun soignant inactif.</p>
+                <p class="sg-empty js-empty-inactif" {% if inactifs is not empty %}hidden{% endif %}>Aucun rôle inactif.</p>
             </details>
         </section>
     </div>
 
     {# Modèles de ligne pour les ajouts et changements de statut #}
-    <template id="sg-row-actif">{{ _self.row({id: '__ID__', prenom: '__PRENOM__', nom: '__NOM__'}, true, 0, 0) }}</template>
-    <template id="sg-row-inactif">{{ _self.row({id: '__ID__', prenom: '__PRENOM__', nom: '__NOM__'}, false, 0, 0) }}</template>
+    <template id="sg-row-actif">{{ _self.row({id: '__ID__', libelle: '__LIBELLE__'}, true, 0, 0) }}</template>
+    <template id="sg-row-inactif">{{ _self.row({id: '__ID__', libelle: '__LIBELLE__'}, false, 0, 0) }}</template>
 {% endblock page_content %}
 
 {% block javascripts %}
@@ -96,15 +95,15 @@
         status: "{{ path('status_update') }}",
         priority: "{{ path('soignant_priority') }}"
     };
-    const fullName = $row => $row.data('prenom') + ' ' + String($row.data('nom')).toUpperCase();
+    const fullName = $row => String($row.data('libelle'));
 
     function slotsLabel(n) { return n ? n + ' créneau' + (n > 1 ? 'x' : '') : 'Aucun créneau'; }
 
-    function buildRow(id, prenom, nom, actif, slots) {
+    function buildRow(id, libelle, actif, slots) {
         const tpl = document.getElementById(actif ? 'sg-row-actif' : 'sg-row-inactif').innerHTML;
-        const $row = $(tpl.replaceAll('__ID__', escapeHtml(id)).replaceAll('__PRENOM__', escapeHtml(prenom)).replaceAll('__NOM__', escapeHtml(nom)).replaceAll(escapeHtml('__NOM__'.toUpperCase()), escapeHtml(String(nom).toUpperCase())));
-        $row.attr('data-prenom', prenom).attr('data-nom', nom).data('prenom', prenom).data('nom', nom).data('slots', slots || 0);
-        $row.find('.js-name').html(escapeHtml(prenom) + ' <strong>' + escapeHtml(String(nom).toUpperCase()) + '</strong>');
+        const $row = $(tpl.replaceAll('__ID__', escapeHtml(id)).replaceAll('__LIBELLE__', escapeHtml(libelle)));
+        $row.attr('data-libelle', libelle).data('libelle', String(libelle)).data('slots', slots || 0);
+        $row.find('.js-name').text(libelle);
         $row.find('.js-meta').text(slotsLabel(slots || 0));
         return $row;
     }
@@ -184,21 +183,22 @@
     /* ---------- Ajout ---------- */
     $('#sg-add').on('submit', function (e) {
         e.preventDefault();
-        const prenom = $.trim($('#sg-prenom').val()), nom = $.trim($('#sg-nom').val());
+        const libelle = $.trim($('#sg-libelle').val());
         const $err = $('.js-add-error').prop('hidden', true);
-        if (!prenom || !nom) { $err.text('Renseignez le prénom et le nom.').prop('hidden', false); return; }
+        if (!libelle) { $err.text('Renseignez l\'intitulé du rôle.').prop('hidden', false); return; }
+        const exists = $('.sg-row').filter(function () { return String($(this).data('libelle')).toLocaleLowerCase('fr') === libelle.toLocaleLowerCase('fr'); });
+        if (exists.length) { $err.text('« ' + libelle + ' » existe déjà' + (exists.hasClass('is-inactive') ? ' dans les inactifs : réactivez-le.' : '.')).prop('hidden', false); flash(exists.first()); return; }
         const $btn = $(this).find('button[type=submit]').prop('disabled', true);
         $.ajax({
-            url: URL.add, type: 'POST', dataType: 'json', data: { prenom: prenom, nom: nom },
+            url: URL.add, type: 'POST', dataType: 'json', data: { libelle: libelle },
             success: function (id) {
-                const $row = buildRow(id, prenom, nom, true, 0);
+                const $row = buildRow(id, libelle, true, 0);
                 $actifs.append($row);
                 orderBefore = currentOrder();
                 refresh();
                 flash($row);
-                $('#sg-prenom, #sg-nom').val('');
-                $('#sg-prenom').trigger('focus');
-                successAlert(prenom + ' ' + nom.toUpperCase() + ' ajouté(e) en fin de liste.');
+                $('#sg-libelle').val('').trigger('focus');
+                successAlert('« ' + libelle + ' » ajouté en fin de liste.');
             },
             error: function () { $err.text('L\'ajout n\'a pas été enregistré. Réessayez ou rechargez la page.').prop('hidden', false); },
             complete: function () { $btn.prop('disabled', false); }
@@ -213,13 +213,13 @@
         $.ajax({
             url: URL.status, type: 'POST', dataType: 'json', data: { soignants: [$row.data('id')], status: activate ? 'true' : 'false' },
             success: function () {
-                const $new = buildRow($row.data('id'), $row.data('prenom'), $row.data('nom'), activate, $row.data('slots'));
+                const $new = buildRow($row.data('id'), $row.data('libelle'), activate, $row.data('slots'));
                 $row.remove();
                 if (activate) {
                     $actifs.append($new);
                 } else {
                     // Inactifs triés par nom
-                    const key = r => (String($(r).data('nom')) + ' ' + $(r).data('prenom')).toLocaleLowerCase('fr');
+                    const key = r => String($(r).data('libelle')).toLocaleLowerCase('fr');
                     const next = $inactifs.children('.sg-row').filter(function () { return key(this) > key($new[0]); }).first();
                     next.length ? next.before($new) : $inactifs.append($new);
                     $('.sg-group--inactive').prop('open', true);
@@ -229,7 +229,7 @@
                 flash($new);
                 toast({
                     type: 'success',
-                    message: fullName($new) + (activate ? ' réactivé(e), en fin de liste.' : ' désactivé(e).'),
+                    message: '« ' + fullName($new) + (activate ? ' » réactivé, en fin de liste.' : ' » désactivé.'),
                     action: { label: 'Annuler', onClick: function () { $new.find('.js-toggle').trigger('click'); } }
                 });
             },
@@ -241,10 +241,9 @@
     $('.sg-card').on('click', '.js-edit', function () {
         const $row = $(this).closest('.sg-row');
         $row.addClass('is-editing').attr('draggable', 'false');
-        $row.find('.js-edit-prenom').val($row.data('prenom'));
-        $row.find('.js-edit-nom').val($row.data('nom'));
+        $row.find('.js-edit-libelle').val($row.data('libelle'));
         $row.find('.js-edit-form').prop('hidden', false);
-        $row.find('.js-edit-prenom').trigger('focus').trigger('select');
+        $row.find('.js-edit-libelle').trigger('focus').trigger('select');
     });
     function closeEdit($row) {
         $row.removeClass('is-editing').find('.js-edit-form').prop('hidden', true);
@@ -256,18 +255,19 @@
     $('.sg-card').on('submit', '.js-edit-form', function (e) {
         e.preventDefault();
         const $row = $(this).closest('.sg-row');
-        const prenom = $.trim($row.find('.js-edit-prenom').val()), nom = $.trim($row.find('.js-edit-nom').val());
-        if (!prenom || !nom) { errorAlert('Le prénom et le nom sont obligatoires.'); return; }
+        const libelle = $.trim($row.find('.js-edit-libelle').val());
+        if (!libelle) { errorAlert('L\'intitulé du rôle est obligatoire.'); return; }
+        if (libelle === String($row.data('libelle'))) { closeEdit($row); return; }
         $.ajax({
-            url: URL.edit.replace('__ID__', $row.data('id')), type: 'POST', dataType: 'json', data: { prenom: prenom, nom: nom },
+            url: URL.edit.replace('__ID__', $row.data('id')), type: 'POST', dataType: 'json', data: { libelle: libelle },
             success: function () {
-                $row.attr('data-prenom', prenom).attr('data-nom', nom).data('prenom', prenom).data('nom', nom);
-                $row.find('.js-name').html(escapeHtml(prenom) + ' <strong>' + escapeHtml(nom.toUpperCase()) + '</strong>');
+                $row.attr('data-libelle', libelle).data('libelle', libelle);
+                $row.find('.js-name').text(libelle);
                 closeEdit($row);
                 flash($row);
-                successAlert('Soignant renommé : ' + prenom + ' ' + nom.toUpperCase() + '.');
+                successAlert('Rôle renommé : « ' + libelle + ' ».');
             },
-            error: function () { errorAlert('Le nouveau nom n\'a pas été enregistré.'); }
+            error: function () { errorAlert('Le nouvel intitulé n\'a pas été enregistré.'); }
         });
     });
 
@@ -276,21 +276,21 @@
         const $row = $(this).closest('.sg-row');
         const slots = $row.data('slots');
         confirmAction({
-            title: 'Supprimer ' + fullName($row) + ' ?',
+            title: 'Supprimer « ' + fullName($row) + ' » ?',
             message: slots
                 ? 'Ses ' + slotsLabel(slots) + ' resteront dans l\'agenda, sans soignant. Pour le retirer des listes en gardant l\'historique, désactivez-le plutôt.'
-                : 'Ce soignant sera supprimé définitivement.',
+                : 'Ce rôle sera supprimé définitivement.',
             confirmLabel: 'Supprimer',
             onConfirm: function () {
                 $.ajax({
                     url: URL.del.replace('__ID__', $row.data('id')), type: 'DELETE', dataType: 'json',
                     success: function (ok) {
-                        if (!ok) { errorAlert('Impossible de supprimer ce soignant.'); return; }
+                        if (!ok) { errorAlert('Impossible de supprimer ce rôle.'); return; }
                         $row.addClass('is-removing');
                         setTimeout(function () { $row.remove(); orderBefore = currentOrder(); refresh(); }, 200);
-                        successAlert(fullName($row) + ' supprimé(e).');
+                        successAlert('« ' + fullName($row) + ' » supprimé.');
                     },
-                    error: function () { errorAlert('Impossible de supprimer ce soignant.'); }
+                    error: function () { errorAlert('Impossible de supprimer ce rôle.'); }
                 });
             }
         });

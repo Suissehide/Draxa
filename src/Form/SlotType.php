@@ -95,10 +95,11 @@ class SlotType extends AbstractType
                 'query_builder' => function (EntityRepository $qb) {
                     return $qb->createQueryBuilder('s')
                         ->where('s.status = 1')
-                        ->orderBy('s.nom', 'ASC');
+                        ->orderBy('s.priority', 'ASC')
+                        ->addOrderBy('s.nom', 'ASC');
                 },
                 'choice_label' => function (Soignant $soignant) {
-                    return $soignant ? sprintf('%s %s', $soignant->getNom(), $soignant->getPrenom()) : '';
+                    return $soignant ? $soignant->getLibelle() : '';
                 },
                 'placeholder' => '',
             ))

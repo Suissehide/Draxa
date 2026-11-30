@@ -102,7 +102,7 @@ class SemaineController extends AbstractController
                 'thematique' => $newSlot->getThematique(),
                 'type' => $newSlot->getType(),
                 'location' => $newSlot->getLocation(),
-                'soignant' => $soignant ? $soignant->getPrenom() . ' ' . $soignant->getNom() : '',
+                'soignant' => $soignant ? $soignant->getLibelle() : '',
             ];
         }
 
