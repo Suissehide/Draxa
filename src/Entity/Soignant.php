@@ -112,9 +112,26 @@ class Soignant
      * Generates the magic method
      * 
      */
-    public function __toString()
+    /**
+     * Intitulé affiché (rôle, ex. « IDE », « Diététicienne »). Le texte est stocké dans « nom » ;
+     * les anciennes fiches peuvent aussi avoir un « prenom » : on assemble les deux.
+     */
+    public function getLibelle(): string
     {
-        return $this->prenom . ' ' . $this->nom;
+        return trim(trim((string) $this->prenom) . ' ' . trim((string) $this->nom));
+    }
+
+    public function setLibelle(string $libelle): self
+    {
+        $this->nom = trim($libelle);
+        $this->prenom = null;
+
+        return $this;
+    }
+
+    public function __toString(): string
+    {
+        return $this->getLibelle();
     }
 
     public function getPriority(): ?int

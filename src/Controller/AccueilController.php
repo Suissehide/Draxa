@@ -91,7 +91,7 @@ class AccueilController extends AbstractController
             'horaire' => $slot->getHeureDebut()?->format('H:i') . ' - ' . $slot->getHeureFin()?->format('H:i'),
             'thematique' => $slot->getThematique() ?? '',
             'type' => $slot->getType() ?? '',
-            'soignant' => $soignant ? $soignant->getPrenom() . ' ' . $soignant->getNom() : '',
+            'soignant' => $soignant ? $soignant->getLibelle() : '',
             'location' => $slot->getLocation() ?? '',
             'place' => $slot->getPlace(),
             'patients' => $patients,

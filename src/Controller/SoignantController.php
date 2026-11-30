@@ -24,7 +24,7 @@ class SoignantController extends AbstractController
         $actifs = array_values(array_filter($soignants, fn (Soignant $s) => (bool) $s->getStatus()));
         $inactifs = array_values(array_filter($soignants, fn (Soignant $s) => !$s->getStatus()));
         usort($actifs, fn (Soignant $a, Soignant $b) => [(int) $a->getPriority(), $a->getId()] <=> [(int) $b->getPriority(), $b->getId()]);
-        usort($inactifs, fn (Soignant $a, Soignant $b) => strcasecmp($a->getNom() . ' ' . $a->getPrenom(), $b->getNom() . ' ' . $b->getPrenom()));
+        usort($inactifs, fn (Soignant $a, Soignant $b) => strcasecmp($a->getLibelle(), $b->getLibelle()));
 
         // Nombre de créneaux par soignant (une seule requête).
         $rows = $this->em->createQuery('SELECT IDENTITY(s.soignant) AS id, COUNT(s.id) AS n FROM App\Entity\Slot s WHERE s.soignant IS NOT NULL GROUP BY s.soignant')->getArrayResult();
@@ -45,15 +45,13 @@ class SoignantController extends AbstractController
         if (!$request->isXmlHttpRequest()) {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
-        $nom = trim((string) $request->get('nom'));
-        $prenom = trim((string) $request->get('prenom'));
-        if ($nom === '' || $prenom === '') {
+        $libelle = trim((string) $request->get('libelle'));
+        if ($libelle === '') {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
 
         $soignant = (new Soignant())
-            ->setNom($nom)
-            ->setPrenom($prenom)
+            ->setLibelle($libelle)
             ->setStatus(true)
             ->setPriority($this->em->getRepository(Soignant::class)->getPriorityMax() + 1);
         $this->em->persist($soignant);
@@ -69,15 +67,14 @@ class SoignantController extends AbstractController
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
         $soignant = $this->em->getRepository(Soignant::class)->find($id);
-        $nom = trim((string) $request->get('nom'));
-        $prenom = trim((string) $request->get('prenom'));
+        $libelle = trim((string) $request->get('libelle'));
         if (!$soignant) {
             return new JsonResponse(false, Response::HTTP_NOT_FOUND);
         }
-        if ($nom === '' || $prenom === '') {
+        if ($libelle === '') {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
-        $soignant->setNom($nom)->setPrenom($prenom);
+        $soignant->setLibelle($libelle);
         $this->em->flush();
 
         return new JsonResponse(true);

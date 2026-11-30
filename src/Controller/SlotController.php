@@ -168,7 +168,7 @@ class SlotController extends AbstractController
             'thematique' => $slot->getThematique(),
             'type' => $slot->getType(),
             'location' => $slot->getLocation(),
-            'soignant' => $soignant ? $soignant->getPrenom() . ' ' . $soignant->getNom() : '',
+            'soignant' => $soignant ? $soignant->getLibelle() : '',
         ];
     }
 }
