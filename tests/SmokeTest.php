@@ -138,6 +138,22 @@ class SmokeTest extends WebTestCase
         // Statistiques : le rendez-vous du premier jour de la période doit être compté.
         $data = $this->ajax('POST', '/statistiques', ['dateStart' => $day, 'dateEnd' => $day]);
         $this->assertSame(1, $data['slots']['ateliers']['tabac']['oui']);
+        $this->assertSame(1, $data['resume']['parCategorie']['Atelier']);
+
+        // Export Excel : un vrai classeur .xlsx avec toutes les feuilles.
+        $this->client->request('GET', '/statistiques/export', ['dateStart' => $day, 'dateEnd' => $day]);
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $file = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($file, $this->client->getResponse()->getContent());
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($file) === true);
+        $this->assertStringContainsString('Fiches à compléter', $zip->getFromName('xl/workbook.xml'));
+        $this->assertStringContainsString('2.7bis', $zip->getFromName('xl/worksheets/sheet1.xml'));
+        $zip->close();
+        unlink($file);
+        $this->client->request('GET', '/statistiques/export', ['dateStart' => 'x', 'dateEnd' => $day]);
+        $this->assertResponseStatusCodeSame(404);
 
         // Soignants, todo, export, 404.
         $this->assertTrue($this->ajax('POST', '/soignant/update', ['soignants' => [1], 'status' => 'true']));

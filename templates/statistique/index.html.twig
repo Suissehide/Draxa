@@ -1,487 +1,204 @@
 {% extends 'layout.html.twig' %}
-
-{% block stylesheets %}
-    <style>
-        @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
-{% endblock %}
+{% import '_icons.html.twig' as icons %}
 
 {% block title %}Statistiques{% endblock %}
 
 {% block page_content %}
 
-<div class="wrapper">
+<div class="wrapper st">
     <div class="page-head">
-    <div class="page-head__main">
-        <h1 class="page-title">Statistiques</h1>
-    </div>
-    <div class="btn-container page-head__actions">
-        <div class="input-group input-daterange">
-            <input type="text" class="form-control" id="dateDebut" aria-label="Du">
-            <div class="input-group-addon">à</div>
-            <input type="text" class="form-control" id="dateFin" aria-label="Au">
+        <div class="page-head__main">
+            <h1 class="page-title">Statistiques</h1>
+            <p class="page-head__sub">Rapport d’activité ETP · <span class="js-period-label"></span></p>
         </div>
-        <button type="button" class="btn btn-default" id="update">
-            Mettre à jour
-        </button>
-        <span id="loading" style="display: none;">
-            <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="animation: spin 1s linear infinite;">
-                <circle cx="10" cy="10" r="8" stroke="#767676" stroke-width="2.5" fill="none" stroke-dasharray="40 20" stroke-linecap="round"/>
-            </svg>
-        </span>
-    </div>
-    </div>
-
-    <div class="aspect-wrapper">
-
-        <div class="aspect-tab">
-            <input id="item-1" type="checkbox" class="aspect-input" name="aspect" aria-label="Afficher ou masquer : 1. Entrée dans le programme">
-            <label for="item-1" class="aspect-label"></label>
-            <div class="aspect-content">
-                <div class="aspect-info">
-                    <span class="aspect-name">1. Entrée dans le programme</span>
+        <div class="page-head__actions st-period">
+            <form class="radio-block" onsubmit="return false">
+                <div class="radio-group" role="radiogroup" aria-label="Période">
+                    <input type="radio" id="period-year" name="period" value="year"><label for="period-year">Année</label>
+                    <input type="radio" id="period-quarter" name="period" value="quarter"><label for="period-quarter">Trimestre</label>
+                    <input type="radio" id="period-month" name="period" value="month"><label for="period-month">Mois</label>
+                    <input type="radio" id="period-custom" name="period" value="custom"><label for="period-custom">Personnalisée</label>
                 </div>
-                <div class="aspect-stat"></div>
+            </form>
+            <div class="input-group input-daterange st-range">
+                <input type="text" class="form-control" id="dateDebut" aria-label="Du" autocomplete="off">
+                <div class="input-group-addon">→</div>
+                <input type="text" class="form-control" id="dateFin" aria-label="Au" autocomplete="off">
             </div>
-            <div class="aspect-tab-content">
-                <div class="stats-wrapper" id="entree">
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">1.1 - Nombre de patients ayant bénéficié d'un diagnostic éducatif</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">1.1bis - Dont nombre de patients ayant bénéficié d'un diagnostic éducatif en distanciel</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">1.2 - Nombre de patients orientés par un professionnel de santé en dehors d'un hôpital (dont médecin traitant)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">1.3 - Nombre de patients orientés par un professionnel de santé au cours d'une hospitalisation</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">1.4 - Nombre de patients orientés par un professionnel de santé à l'hôpital en consultation externe</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <button type="button" class="btn btn-primary" id="update">{{ icons.icon('refresh', 17) }} Actualiser</button>
+            <a href="#" class="btn btn-default" id="export-xlsx" data-url="{{ path('statistiques_export') }}">{{ icons.icon('sheet', 17) }} Exporter Excel</a>
         </div>
-
-        <div class="aspect-tab">
-            <input id="item-2" type="checkbox" class="aspect-input" name="aspect" aria-label="Afficher ou masquer : 2. Séances d'ETP et mode de prise en charge">
-            <label for="item-2" class="aspect-label"></label>
-            <div class="aspect-content">
-                <div class="aspect-info">
-                    <span class="aspect-name">2. Séances d'ETP et mode de prise en charge</span>
-                </div>
-                <div class="aspect-stat">
-
-                </div>
-            </div>
-            <div class="aspect-tab-content">
-                <div class="stats-wrapper" id="seance">
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.1 - Nombre de patients pris en charge au cours d'une hospitalisation (de jour, de semaine, complète) en établissement de santé uniquement</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.2 - Nombre de patients pris en charge en soins externes d'un établissement de santé uniquement (le patient vient à l'hôpital pour une séance d'ETP)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.3 - Nombre de patients pris en charge en soins de ville uniquement (MSP, association, ex-réseau de PS libéraux…)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.4 - Nombre de patients pris en charge en programme mixte (hospitalisation + soins externes) si la majorité des séances a eu lieu en soins externes</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.5 - Autre type de prise en charge à chiffrer et à expliquer</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.6 - Nombre total de séances individuelles d'ETP réalisées</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.6bis - Dont nombre de séances individuelles d'ETP réalisées en distanciel</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.7 - Nombre total de séances collectives d'ETP réalisées</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.7bis - Dont nombre de séances collectives d'ETP réalisées en distanciel</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.8 - Nombre moyen de patients par séance collective</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.9 - Nombre de proches et/ou aidants du patient ayant participé au programme</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.10 - Nombre total de séances d'ETP avec une participation de proches et/ou aidants du patient</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">2.11 - Nombre total de séances destinées exclusivement aux proches et/ou aidants du patient</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="aspect-tab" style="display: none;">
-            <input id="item-3" type="checkbox" class="aspect-input" name="aspect" aria-label="Afficher ou masquer : 3. Sortie du programme">
-            <label for="item-3" class="aspect-label"></label>
-            <div class="aspect-content">
-                <div class="aspect-info">
-                    <span class="aspect-name">3. Sortie du programme</span>
-                </div>
-                <div class="aspect-stat">
-                    
-                </div>
-            </div>
-            <div class="aspect-tab-content">
-                <div class="stats-wrapper" id="sortie">
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">3.1 - Nombre de patients ayant suivi un programme personnalisé complet (Quel que soit le mode de prise en charge)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">3.2 - Nombre de patients ayant suivi un programme personnalisé complet (Au cours d'une hospitalisation complète ou de jour)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">3.3 - Nombre de patients ayant suivi un programme personnalisé complet (Au cours d'une venue en soins externes)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">3.4 - Nombre de patients ayant suivi un programme personnalisé complet (Au cours d'une venue mixte : hospitalisation suivi de séances d'ETP pratiquée en soins externes)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">3.5 - Nombre de patients ayant suivi un programme personnalisé complet (Au cours de séances d'ETP pratiquées en soins de ville)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <div>
-                            <div class="stats-text">3.6 - Nombre de patients ayant bénéficié d'une évaluation individuelle des compétences acquises de l'ETP</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="aspect-tab">
-            <input id="item-4" type="checkbox" class="aspect-input" name="aspect" aria-label="Afficher ou masquer : 4. Modalités de suivi - Coordination du parcours de soins">
-            <label for="item-4" class="aspect-label"></label>
-            <div class="aspect-content">
-                <div class="aspect-info">
-                    <span class="aspect-name">4. Modalités de suivi - Coordination du parcours de soins</span>
-                </div>
-                <div class="aspect-stat"></div>
-            </div>
-            <div class="aspect-tab-content">
-                <div class="stats-wrapper" id="modalite">
-                    <div class="stats" data-key="1">
-                        <div>
-                            <div class="stats-text">4.1 - Nombre de patients ayant bénéficié d'un programme personnalisé lors d'une offre initiale d'ETP contenant les étapes suivantes : diagnostic éducatif + au moins 3 séances collectives/individuelles + évaluation lors d'une séance individuelle des compétences acquises + proposition d'une modalité de suivi éducatif</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats" data-key="1bis">
-                        <div>
-                            <div class="stats-text">4.1bis - Dont nombre de patients ayant terminé par une Réactualisation (Réactu 1 à 5)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats" data-key="2">
-                        <div>
-                            <div class="stats-text">4.2 - Une offre de suivi ou de renforcement  dans un nouveau programme est-elle proposée au sein de la structure ?</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats" data-key="3">
-                        <div>
-                            <div class="stats-text">4.3 - Nombre de patients ayant bénéficié d'un programme personnalisé lors d'une offre de suivi ou de renforcement d'ETP commençant par une Réactualisation (Réactu 1 à 5) + au moins 3 séances collectives/individuelles + évaluation des compétences acquises + proposition d'une modalité de suivi éducatif</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats" data-key="3bis">
-                        <div>
-                            <div class="stats-text">4.3bis - Dont nombre de patients ayant également terminé par une Réactualisation (Réactu 1 à 5)</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                    <div class="stats" data-key="4">
-                        <div>
-                            <div class="stats-text">4.4 - Nombre de patients ayant bénéficié d'un programme personnalisé d'ETP pour lesquels la synthèse de l'évaluation des compétences acquises accompagnée d'une proposition de modalité de suivi éducatif a été transmise au moins à leur médecin traitant</div>
-                            <div class="stats-number"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="aspect-tab">
-            <input id="item-5" type="checkbox" class="aspect-input" name="aspect" aria-label="Afficher ou masquer : Activité par soignant">
-            <label for="item-5" class="aspect-label"></label>
-            <div class="aspect-content">
-                <div class="aspect-info">
-                    <span class="aspect-name">Activité par soignant</span>
-                </div>
-                <div class="aspect-stat"></div>
-            </div>
-            <div class="aspect-tab-content">
-                <div class="stats-wrapper" style="font-size:14px; overflow-x:auto">
-                    <div class="box" style="width:100%">
-                        <table id="soignants" class="table table-condensed table-striped" style="border-collapse:collapse; min-width:800px; table-layout:auto">
-                            <thead>
-                                <tr>
-                                    <th rowspan="2" class="stat-cell-label" style="min-width:150px">Soignant</th>
-                                    <th colspan="2" class="stat-cell">Consultation</th>
-                                    <th colspan="2" class="stat-cell">Entretien</th>
-                                    <th colspan="2" class="stat-cell">Coaching</th>
-                                </tr>
-                                <tr>
-                                    <th class="stat-cell">Oui</th><th class="stat-cell">Non</th>
-                                    <th class="stat-cell">Oui</th><th class="stat-cell">Non</th>
-                                    <th class="stat-cell">Oui</th><th class="stat-cell">Non</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="aspect-tab">
-            <input id="item-6" type="checkbox" class="aspect-input" name="aspect" aria-label="Afficher ou masquer : Moyenne patients par atelier">
-            <label for="item-6" class="aspect-label"></label>
-            <div class="aspect-content">
-                <div class="aspect-info">
-                    <span class="aspect-name">Moyenne patients par atelier</span>
-                </div>
-                <div class="aspect-stat"></div>
-            </div>
-            <div class="aspect-tab-content">
-                <div class="stats-wrapper" style="font-size:14px; overflow-x:auto">
-                    <div class="box" style="width:100%">
-                        <table id="moyAteliers" class="table table-condensed table-striped" style="border-collapse:collapse; table-layout:auto">
-                            <thead>
-                                <tr>
-                                    <th class="stat-cell-label">Thematique</th>
-                                    <th class="stat-cell">Nb ateliers</th>
-                                    <th class="stat-cell">Oui</th>
-                                    <th class="stat-cell">Non</th>
-                                    <th class="stat-cell">Moy. Oui</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="box stats-box">
-            <h2 class="stats-box__title">Présence par thématique</h2>
-            <ul class="nav nav-tabs" id="tablesTabs">
-                <li class="active"><a href="#tab-entretiens" data-toggle="tab">Entretiens individuels</a></li>
-                <li><a href="#tab-coachings" data-toggle="tab">Coachings PRM</a></li>
-                <li><a href="#tab-ateliers" data-toggle="tab">Ateliers</a></li>
-                <li><a href="#tab-educatives" data-toggle="tab">Semaines éducatives</a></li>
-            </ul>
-            <div class="tab-content">
-                <div class="tab-pane active" id="tab-entretiens">
-                    <table id="entretiens" class="table table-condensed table-striped" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell-label" data-column-id="">Thématique</th>
-                                <th class="stat-cell" data-column-id="">Oui</th>
-                                <th class="stat-cell" data-column-id="">Non</th>
-                                <th class="stat-cell" data-column-id="">Non renseigné</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="tab-pane" id="tab-coachings">
-                    <table id="coachings" class="table table-condensed table-striped" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell-label" data-column-id="">Thématique</th>
-                                <th class="stat-cell" data-column-id="">Oui</th>
-                                <th class="stat-cell" data-column-id="">Non</th>
-                                <th class="stat-cell" data-column-id="">Non renseigné</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="tab-pane" id="tab-ateliers">
-                    <table id="ateliers" class="table table-condensed table-striped" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell-label" data-column-id="">Thématique</th>
-                                <th class="stat-cell" data-column-id="">Oui</th>
-                                <th class="stat-cell" data-column-id="">Non</th>
-                                <th class="stat-cell" data-column-id="">Non renseigné</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="tab-pane" id="tab-educatives">
-                    <table id="educatives" class="table table-condensed table-striped" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell-label" data-column-id="">Thématique</th>
-                                <th class="stat-cell" data-column-id="">Oui</th>
-                                <th class="stat-cell" data-column-id="">Non</th>
-                                <th class="stat-cell" data-column-id="">Non renseigné</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="box stats-box">
-            <h2 class="stats-box__title">Fiches à compléter</h2>
-            <ul class="nav nav-tabs" id="patientsTabs">
-                <li class="active"><a href="#tab-missing-orientation" data-toggle="tab">Sans orientation (<span id="count-orientation">0</span>)</a></li>
-                <li><a href="#tab-missing-dedate" data-toggle="tab">Sans date d'entrée (<span id="count-dedate">0</span>)</a></li>
-                <li><a href="#tab-missing-mode" data-toggle="tab">Sans mode de PEC (<span id="count-mode">0</span>)</a></li>
-                <li><a href="#tab-missing-spontane" data-toggle="tab">Orientation : venue spontanée / NS (<span id="count-spontane">0</span>)</a></li>
-                <li><a href="#tab-missing-nonassigne" data-toggle="tab">RDV sans soignant (<span id="count-nonassigne">0</span>)</a></li>
-            </ul>
-            <div class="tab-content">
-                <div class="tab-pane active" id="tab-missing-orientation">
-                    <table id="table-missing-orientation" class="table table-condensed table-striped table-hover table-clickable" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell">Nom</th>
-                                <th class="stat-cell">Prénom</th>
-                                <th class="stat-cell">Date de naissance</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="tab-pane" id="tab-missing-dedate">
-                    <table id="table-missing-dedate" class="table table-condensed table-striped table-hover table-clickable" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell">Nom</th>
-                                <th class="stat-cell">Prénom</th>
-                                <th class="stat-cell">Date de naissance</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="tab-pane" id="tab-missing-mode">
-                    <table id="table-missing-mode" class="table table-condensed table-striped table-hover table-clickable" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell">Nom</th>
-                                <th class="stat-cell">Prénom</th>
-                                <th class="stat-cell">Date de naissance</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="tab-pane" id="tab-missing-spontane">
-                    <table id="table-missing-spontane" class="table table-condensed table-striped table-hover table-clickable" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell">Nom</th>
-                                <th class="stat-cell">Prénom</th>
-                                <th class="stat-cell">Date de naissance</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="tab-pane" id="tab-missing-nonassigne">
-                    <table id="table-missing-nonassigne" class="table table-condensed table-striped table-hover table-clickable" style="border-collapse:collapse; table-layout:auto">
-                        <thead>
-                            <tr>
-                                <th class="stat-cell">Nom</th>
-                                <th class="stat-cell">Prénom</th>
-                                <th class="stat-cell">Date du RDV</th>
-                                <th class="stat-cell">Catégorie</th>
-                                <th class="stat-cell">Thématique</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
     </div>
 
+    <div class="st-body" id="st-body" aria-busy="true">
 
+        {# Chiffres clés #}
+        <div class="st-kpis">
+            <div class="st-kpi">
+                <span class="st-kpi__label">Patients entrés</span>
+                <span class="st-kpi__value" data-kpi="entres">–</span>
+                <span class="st-kpi__sub">diagnostic éducatif sur la période</span>
+            </div>
+            <div class="st-kpi">
+                <span class="st-kpi__label">Séances réalisées</span>
+                <span class="st-kpi__value" data-kpi="seances">–</span>
+                <span class="st-kpi__sub">toutes catégories, a eu lieu</span>
+            </div>
+            <div class="st-kpi">
+                <span class="st-kpi__label">Taux de présence</span>
+                <span class="st-kpi__value" data-kpi="taux">–</span>
+                <span class="st-kpi__sub"><span data-kpi="absences">–</span> rendez-vous n’ont pas eu lieu</span>
+            </div>
+            <div class="st-kpi">
+                <span class="st-kpi__label">Séances collectives</span>
+                <span class="st-kpi__value" data-kpi="collectives">–</span>
+                <span class="st-kpi__sub">moy. <strong data-kpi="moyCollectives">–</strong> patients par séance</span>
+            </div>
+        </div>
+
+        {# Rapport ETP : sections dépliables #}
+        <section class="st-card st-report">
+            {% for id, section in sections %}
+                <details class="st-part" id="{{ id }}" data-section="{{ id }}" {% if not section.visible %}hidden{% endif %} {% if id == 'seance' %}open{% endif %}>
+                    <summary class="st-part__head">
+                        <span class="st-part__num">{{ section.numero }}</span>
+                        <span class="st-part__title">{{ section.titre }}</span>
+                        <span class="st-part__summary js-part-summary"></span>
+                        <span class="st-part__chev" aria-hidden="true">{{ icons.icon('chevron-down', 18) }}</span>
+                    </summary>
+                    <div class="st-part__body">
+                        {% if id == 'seance' %}
+                            <div class="st-charts">
+                                <div class="st-chart">
+                                    <h3 class="st-h3">Séances réalisées par catégorie</h3>
+                                    <div class="st-bars js-bars-categorie"></div>
+                                </div>
+                                <div class="st-chart">
+                                    <h3 class="st-h3">Mode de prise en charge</h3>
+                                    <div class="st-stack js-stack-type" aria-hidden="true"></div>
+                                    <ul class="st-legend js-legend-type"></ul>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <ul class="st-indics">
+                            {% for key, indic in section.indicateurs %}
+                                <li class="st-indic{% if indic[0] matches '/bis$/' %} st-indic--sub{% endif %}" data-key="{{ key }}">
+                                    <span class="st-indic__code">{{ indic[0] }}</span>
+                                    <span class="st-indic__label">{{ indic[1] }}</span>
+                                    <span class="st-indic__value js-value">–</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </details>
+            {% endfor %}
+        </section>
+
+        <div class="st-row">
+            <section class="st-card st-card--wide">
+                <div class="st-card__head">
+                    <h2 class="st-h2">Activité par soignant</h2>
+                    <span class="st-hint"><span class="st-yes">a eu lieu</span> / <span class="st-no">n’a pas eu lieu</span></span>
+                </div>
+                <div class="st-scroll">
+                    <table class="st-table" id="soignants">
+                        <thead>
+                            <tr>
+                                <th scope="col">Soignant</th>
+                                {% for cat in ['Consultation', 'Entretien', 'Coaching'] %}
+                                    <th scope="col" class="num"><span class="st-cat st-cat--{{ cat|lower }}">{{ cat }}</span></th>
+                                {% endfor %}
+                                <th scope="col" class="num">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="st-card">
+                <div class="st-card__head">
+                    <h2 class="st-h2">Moyenne de patients par atelier</h2>
+                </div>
+                <div class="st-scroll">
+                    <table class="st-table" id="moyAteliers">
+                        <thead>
+                            <tr>
+                                <th scope="col">Thématique</th>
+                                <th scope="col" class="num">Ateliers</th>
+                                <th scope="col" class="num">Oui</th>
+                                <th scope="col" class="num">Non</th>
+                                <th scope="col" class="num">Moy. présents</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <section class="st-card">
+            <div class="st-card__head st-card__head--tabs">
+                <h2 class="st-h2">Présence par thématique</h2>
+                <div class="st-tabs" role="tablist">
+                    {% for key, label in presence %}
+                        <button type="button" role="tab" class="st-tab{% if loop.first %} is-active{% endif %}" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-controls="presence-{{ key }}" data-tab="presence-{{ key }}">{{ label }} <span class="st-tab__count js-count-{{ key }}"></span></button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="st-legend-inline">
+                <span><i class="sw sw--yes"></i>Venus</span><span><i class="sw sw--no"></i>Absents</span><span><i class="sw sw--nr"></i>Non renseigné</span>
+                <label class="st-toggle"><input type="checkbox" id="show-zero"> Afficher les thématiques sans rendez-vous</label>
+            </div>
+            {% for key, label in presence %}
+                <div class="st-panel" id="presence-{{ key }}" role="tabpanel" {% if not loop.first %}hidden{% endif %}>
+                    <div class="st-presence" id="{{ key }}"></div>
+                </div>
+            {% endfor %}
+        </section>
+
+        <section class="st-card">
+            <div class="st-card__head st-card__head--tabs">
+                <div>
+                    <h2 class="st-h2">Fiches à compléter</h2>
+                    <p class="st-hint">Patients venus sur la période dont la fiche est incomplète. Cliquez pour ouvrir la fiche.</p>
+                </div>
+                <div class="st-tabs" role="tablist">
+                    {% set missing = {
+                        'orientation': 'Sans orientation',
+                        'dedate': 'Sans date d’entrée',
+                        'mode': 'Sans mode de PEC',
+                        'spontane': 'Venue spontanée / NS',
+                        'nonassigne': 'RDV sans soignant'
+                    } %}
+                    {% for key, label in missing %}
+                        <button type="button" role="tab" class="st-tab{% if loop.first %} is-active{% endif %}" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-controls="tab-missing-{{ key }}" data-tab="tab-missing-{{ key }}">{{ label }} <span class="st-tab__count" id="count-{{ key }}">0</span></button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% for key, label in missing %}
+                <div class="st-panel st-scroll" id="tab-missing-{{ key }}" role="tabpanel" {% if not loop.first %}hidden{% endif %}>
+                    <table class="st-table st-table--click" id="table-missing-{{ key }}">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nom</th>
+                                <th scope="col">Prénom</th>
+                                {% if key == 'nonassigne' %}
+                                    <th scope="col">Date du RDV</th>
+                                    <th scope="col">Catégorie</th>
+                                    <th scope="col">Thématique</th>
+                                {% else %}
+                                    <th scope="col">Date de naissance</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        </section>
+
+    </div>
 </div>
 
 {% endblock %}
@@ -489,199 +206,231 @@
 
 {% block javascripts %}
 <script>
-    $('.input-daterange').datepicker({
-        language: 'fr',
-        format: 'dd/mm/yyyy',
-        todayBtn: true,
-        todayHighlight: false,
-        autoclose: false
+(function () {
+    const thematiques = {{ thematiques|json_encode|raw }};
+    const sections = {{ sections|json_encode|raw }};
+    const categories = {{ categories|json_encode|raw }};
+    const catColors = { Consultation: 'var(--cat-consultation)', Entretien: 'var(--cat-entretien)', Coaching: 'var(--cat-coaching)', Atelier: 'var(--cat-atelier)', Educative: 'var(--cat-educative)' };
+    const typeColors = ['#0B6A8F', '#5BA3C4', '#A9D3E6', '#D5E9F2', '#C3CBD3', '#8D99A6'];
+    const fmt = n => (typeof n === 'number') ? n.toLocaleString('fr-FR') : (n === null || n === undefined || n === '' ? '–' : String(n));
+    const esc = s => escapeHtml(s === null || s === undefined ? '' : String(s));
+
+    /* ---------- Période ---------- */
+    const $debut = $('#dateDebut'), $fin = $('#dateFin');
+    $('.input-daterange').datepicker({ language: 'fr', format: 'dd/mm/yyyy', todayBtn: 'linked', todayHighlight: true, autoclose: true });
+
+    function setRange(start, end) {
+        $debut.datepicker('setDate', start.toDate());
+        $fin.datepicker('setDate', end.toDate());
+    }
+    function applyPreset(preset) {
+        const now = moment();
+        if (preset === 'year') setRange(now.clone().startOf('year'), now.clone().endOf('year').startOf('day'));
+        if (preset === 'quarter') setRange(now.clone().startOf('quarter'), now.clone().endOf('quarter').startOf('day'));
+        if (preset === 'month') setRange(now.clone().startOf('month'), now.clone().endOf('month').startOf('day'));
+    }
+    function detectPreset() {
+        const d = moment($debut.val(), 'DD/MM/YYYY'), f = moment($fin.val(), 'DD/MM/YYYY'), now = moment();
+        for (const p of ['year', 'quarter', 'month']) {
+            if (d.isSame(now.clone().startOf(p), 'day') && f.isSame(now.clone().endOf(p), 'day')) return p;
+        }
+        return 'custom';
+    }
+    function syncPeriodUi() {
+        $('#period-' + detectPreset()).prop('checked', true);
+        $('.js-period-label').text('du ' + $debut.val() + ' au ' + $fin.val());
+    }
+
+    const savedDebut = localStorage.getItem('stat_dateDebut');
+    const savedFin = localStorage.getItem('stat_dateFin');
+    if (savedDebut && savedFin) {
+        $debut.datepicker('setDate', savedDebut);
+        $fin.datepicker('setDate', savedFin);
+    } else {
+        applyPreset('year');
+    }
+    syncPeriodUi();
+
+    $('input[name="period"]').on('change', function () {
+        if (this.value === 'custom') { $debut.datepicker('show'); return; }
+        applyPreset(this.value);
+        load();
+    });
+    $('.input-daterange input').on('changeDate', function () { syncPeriodUi(); });
+
+    $('#export-xlsx').on('click', function (e) {
+        e.preventDefault();
+        window.location.href = $(this).data('url') + '?' + $.param({ dateStart: $debut.val(), dateEnd: $fin.val() });
+    });
+    $('#update').on('click', load);
+
+    /* ---------- Onglets ---------- */
+    $(document).on('click', '.st-tab', function () {
+        const $tabs = $(this).closest('.st-tabs');
+        $tabs.find('.st-tab').removeClass('is-active').attr('aria-selected', 'false');
+        $(this).addClass('is-active').attr('aria-selected', 'true');
+        $tabs.find('.st-tab').each(function () { $('#' + $(this).data('tab')).prop('hidden', true); });
+        $('#' + $(this).data('tab')).prop('hidden', false);
     });
 
-    var savedDebut = localStorage.getItem('stat_dateDebut');
-    var savedFin = localStorage.getItem('stat_dateFin');
-    if (savedDebut && savedFin) {
-        $('#dateDebut').datepicker('setDate', savedDebut);
-        $('#dateFin').datepicker('setDate', savedFin);
-    } else {
-        $('#dateDebut').datepicker('setDate', new Date());
-        let endDate = moment().endOf('year').format('DD/MM/YYYY');
-        $('#dateFin').datepicker('setDate', endDate);
+    /* ---------- Rendu ---------- */
+    function emptyRow(cols) { return '<tr class="st-empty"><td colspan="' + cols + '">Aucune donnée</td></tr>'; }
+
+    function renderReport(stats) {
+        $.each(sections, function (id, section) {
+            const $part = $('#' + id);
+            $.each(section.indicateurs, function (key) {
+                const v = stats[id] ? stats[id][key] : undefined;
+                $part.find('.st-indic[data-key="' + key + '"] .js-value').text(fmt(v));
+            });
+        });
+        const pl = (n, one, many) => fmt(n) + ' ' + (Number(n) > 1 ? many : one);
+        $('#entree .js-part-summary').text(pl(stats.entree['1'], 'diagnostic éducatif', 'diagnostics éducatifs'));
+        $('#seance .js-part-summary').text(fmt(stats.seance['6']) + ' individuelles · ' + fmt(stats.seance['8']) + ' collectives');
+        $('#modalite .js-part-summary').text(pl(stats.modalite['1'], 'programme personnalisé', 'programmes personnalisés'));
     }
-    $('.input-daterange input').datepicker('update');
 
-    const thematiques = {{ thematiques|json_encode|raw }};
-    const anchorList = ['consultations', 'entretiens', 'coachings', 'ateliers', 'educatives'];
+    function renderResume(res) {
+        const r = res.resume, s = res.statistiques;
+        $('[data-kpi="entres"]').text(fmt(s.entree['1']));
+        $('[data-kpi="seances"]').text(fmt(r.seances));
+        $('[data-kpi="taux"]').text(r.tauxPresence === null ? '–' : r.tauxPresence + ' %');
+        $('[data-kpi="absences"]').text(fmt(r.absences));
+        $('[data-kpi="collectives"]').text(fmt(s.seance['8']));
+        $('[data-kpi="moyCollectives"]').text(fmt(s.seance['10']));
 
-    function ajaxAction() {
-        localStorage.setItem('stat_dateDebut', $('#dateDebut').val());
-        localStorage.setItem('stat_dateFin', $('#dateFin').val());
-        $('#loading').show();
-        $('#update').prop('disabled', true);
-        $.ajax({
-            url: "{{ path('statistiques') }}",
-            type: "POST",
-            dataType: "json",
-            data: {
-                dateStart: $('#dateDebut').val(),
-                dateEnd: $('#dateFin').val()
-            },
-            complete: function () {
-                $('#loading').hide();
-                $('#update').prop('disabled', false);
-            },
-            success: function (res) {
-                $(".box tbody tr").remove();
+        const max = Math.max(1, ...Object.values(r.parCategorie));
+        const $bars = $('.js-bars-categorie').empty();
+        $.each(categories, function (key, label) {
+            const v = r.parCategorie[key] || 0;
+            $bars.append('<div class="st-bar"><span>' + esc(label) + '</span><div class="st-bar__track"><div class="st-bar__fill" style="width:' + (v / max * 100) + '%;background:' + catColors[key] + '"></div></div><strong>' + fmt(v) + '</strong></div>');
+        });
 
-                for (let statistique in res['statistiques']) {
-                    for (let data in res['statistiques'][statistique]) {
-                        var $el = $('#' + statistique).find('.stats[data-key="' + data + '"]');
-                        if (!$el.length) $el = $('#' + statistique).find('.stats').eq(data - 1);
-                        $el.find('.stats-number').text(res['statistiques'][statistique][data]);
-                    }
-                }
+        const total = Object.values(r.parType).reduce((a, b) => a + b, 0);
+        const $stack = $('.js-stack-type').empty(), $legend = $('.js-legend-type').empty();
+        if (!total) { $legend.append('<li class="st-muted">Aucune séance sur la période</li>'); }
+        let i = 0;
+        $.each(r.parType, function (type, v) {
+            const c = typeColors[Math.min(i++, typeColors.length - 1)], pct = Math.round(v / total * 100);
+            $stack.append('<span style="flex:' + v + ';background:' + c + '"></span>');
+            $legend.append('<li><i style="background:' + c + '"></i>' + esc(type) + '<span class="st-muted">' + fmt(v) + '</span><strong>' + pct + ' %</strong></li>');
+        });
+    }
 
-                for (let thematique in res['slots']) {
-                    for (let etat in res['slots'][thematique]) {
-                        let line = $('<tr data-row-id=' + 0 + ' class="text-left">');
-                        line.append('<td class="stat-cell-label">' + escapeHtml(thematiques[thematique][etat]) + '</td>')
-                        $.each(res['slots'][thematique][etat], function (index, val) {
-                            let color = "stat-cell";
-                            if (index === 0)
-                                color += " hotpink";
-                            else if (index === 1)
-                                color += " gold";
-                            line.append('<td class="' + color + '">' + val + '</td>')
-                        });
-                        line.appendTo('#' + thematique);
-                    }
-                }
-                // Activite par soignant
-                $('#soignants tbody').empty();
-                if (res.soignants) {
-                    var categories = ['Consultation', 'Entretien', 'Coaching'];
-                    var totalsOui = {}, totalsNon = {};
-                    categories.forEach(function(c) { totalsOui[c] = 0; totalsNon[c] = 0; });
-                    $.each(res.soignants, function(nom, cats) {
-                        var $tr = $('<tr>').append('<td class="stat-cell-label">' + escapeHtml(nom) + '</td>');
-                        for (var i = 0; i < categories.length; i++) {
-                            var c = cats[categories[i]];
-                            $tr.append('<td class="stat-cell">' + c.oui + '</td>');
-                            $tr.append('<td class="stat-cell">' + c.non + '</td>');
-                            totalsOui[categories[i]] += c.oui;
-                            totalsNon[categories[i]] += c.non;
-                        }
-                        $tr.appendTo('#soignants tbody');
-                    });
-                    var $totalsRow = $('<tr>').append('<td class="stat-cell-label" style="font-weight:bold">Total</td>');
-                    for (var i = 0; i < categories.length; i++) {
-                        $totalsRow.append('<td class="stat-cell" style="font-weight:bold">' + totalsOui[categories[i]] + '</td>');
-                        $totalsRow.append('<td class="stat-cell">' + totalsNon[categories[i]] + '</td>');
-                    }
-                    $totalsRow.appendTo('#soignants tbody');
-                }
+    function renderSoignants(soignants) {
+        const cats = ['Consultation', 'Entretien', 'Coaching'];
+        const $tb = $('#soignants tbody').empty();
+        const tot = { Consultation: { oui: 0, non: 0 }, Entretien: { oui: 0, non: 0 }, Coaching: { oui: 0, non: 0 } };
+        let n = 0;
+        $.each(soignants || {}, function (nom, parCat) {
+            let rowOui = 0, rowNon = 0, html = '<tr><th scope="row">' + esc(nom) + '</th>';
+            cats.forEach(function (c) {
+                html += '<td class="num"><strong class="st-yes">' + parCat[c].oui + '</strong> <span class="st-no">/ ' + parCat[c].non + '</span></td>';
+                tot[c].oui += parCat[c].oui; tot[c].non += parCat[c].non; rowOui += parCat[c].oui; rowNon += parCat[c].non;
+            });
+            html += '<td class="num"><strong>' + rowOui + '</strong> <span class="st-no">/ ' + rowNon + '</span></td></tr>';
+            $tb.append(html); n++;
+        });
+        if (!n) { $tb.append(emptyRow(5)); return; }
+        let html = '<tr class="st-total"><th scope="row">Total</th>', all = { oui: 0, non: 0 };
+        cats.forEach(function (c) { html += '<td class="num"><strong>' + tot[c].oui + '</strong> <span class="st-no">/ ' + tot[c].non + '</span></td>'; all.oui += tot[c].oui; all.non += tot[c].non; });
+        $tb.append(html + '<td class="num"><strong>' + all.oui + '</strong> <span class="st-no">/ ' + all.non + '</span></td></tr>');
+    }
 
-                // Moyenne patients par atelier
-                $('#moyAteliers tbody').empty();
-                if (res.moyAteliers) {
-                    var totalSlots = 0, totalOui = 0, nbThem = 0;
-                    var sumOui = 0, sumNon = 0;
-                    $.each(res.moyAteliers, function(them, d) {
-                        $('<tr>')
-                            .append('<td class="stat-cell-label">' + escapeHtml(them) + '</td>')
-                            .append('<td class="stat-cell">' + d.slots + '</td>')
-                            .append('<td class="stat-cell">' + d.oui + '</td>')
-                            .append('<td class="stat-cell">' + d.non + '</td>')
-                            .append('<td class="stat-cell" style="font-weight:bold">' + d.moyOui + '</td>')
-                            .appendTo('#moyAteliers tbody');
-                        totalSlots += d.slots;
-                        sumOui += d.oui;
-                        sumNon += d.non;
-                        totalOui += d.moyOui;
-                        nbThem++;
-                    });
-                    if (nbThem > 0) {
-                        var avgOui = totalSlots > 0 ? +(sumOui / totalSlots).toFixed(1) : 0;
-                        $('<tr style="font-weight:bold">')
-                            .append('<td class="stat-cell-label">Total</td>')
-                            .append('<td class="stat-cell">' + totalSlots + '</td>')
-                            .append('<td class="stat-cell">' + sumOui + '</td>')
-                            .append('<td class="stat-cell">' + sumNon + '</td>')
-                            .append('<td class="stat-cell">' + avgOui + '</td>')
-                            .appendTo('#moyAteliers tbody');
-                    }
-                }
+    function renderAteliers(moy) {
+        const $tb = $('#moyAteliers tbody').empty();
+        let slots = 0, oui = 0, non = 0, n = 0;
+        $.each(moy || {}, function (them, d) {
+            $tb.append('<tr><th scope="row">' + esc(them) + '</th><td class="num">' + d.slots + '</td><td class="num">' + d.oui + '</td><td class="num">' + d.non + '</td><td class="num"><strong>' + fmt(d.moyOui) + '</strong></td></tr>');
+            slots += d.slots; oui += d.oui; non += d.non; n++;
+        });
+        if (!n) { $tb.append(emptyRow(5)); return; }
+        $tb.append('<tr class="st-total"><th scope="row">Total</th><td class="num">' + slots + '</td><td class="num">' + oui + '</td><td class="num">' + non + '</td><td class="num"><strong>' + fmt(slots > 0 ? +(oui / slots).toFixed(1) : 0) + '</strong></td></tr>');
+    }
 
-                // Patients avec donnees manquantes
-                if (res.patientsManquants) {
-                    var manquants = res.patientsManquants;
-                    $.each(['orientation', 'dedate', 'mode', 'spontane'], function(i, key) {
-                        var list = manquants[key] || [];
-                        $('#count-' + key).text(list.length);
-                        var $tbody = $('#table-missing-' + key + ' tbody');
-                        for (var j = 0; j < list.length; j++) {
-                            var p = list[j];
-                            $('<tr style="cursor:pointer" data-patient-id="' + escapeHtml(p['id']) + '">')
-                                .append('<td class="stat-cell">' + escapeHtml(p['nom']) + '</td>')
-                                .append('<td class="stat-cell">' + escapeHtml(p['prenom']) + '</td>')
-                                .append('<td class="stat-cell">' + escapeHtml(p['ddn']) + '</td>')
-                                .appendTo($tbody);
-                        }
-                    });
-                    var nonAssigne = manquants['nonAssigne'] || [];
-                    $('#count-nonassigne').text(nonAssigne.length);
-                    var $tbodyNa = $('#table-missing-nonassigne tbody');
-                    for (var j = 0; j < nonAssigne.length; j++) {
-                        var r = nonAssigne[j];
-                        $('<tr style="cursor:pointer" data-patient-id="' + escapeHtml(r['id']) + '">')
-                            .append('<td class="stat-cell">' + escapeHtml(r['nom']) + '</td>')
-                            .append('<td class="stat-cell">' + escapeHtml(r['prenom']) + '</td>')
-                            .append('<td class="stat-cell">' + escapeHtml(r['date']) + '</td>')
-                            .append('<td class="stat-cell">' + escapeHtml(r['categorie']) + '</td>')
-                            .append('<td class="stat-cell">' + escapeHtml(r['thematique']) + '</td>')
-                            .appendTo($tbodyNa);
-                    }
-                }
-
-                // Ligne "Aucune donnée" pour les tableaux vides
-                $('.box table tbody').each(function() {
-                    if ($(this).children().length === 0) {
-                        $(this).append('<tr><td colspan="99" class="text-center" style="color:var(--gray-500); font-style:italic; padding:8px">Aucune donnée</td></tr>');
-                    }
-                });
-
-                updateWidth();
+    function renderPresence(slots) {
+        $.each(slots, function (key, parThem) {
+            const $box = $('#' + key).empty();
+            let totO = 0, totN = 0, totR = 0;
+            $.each(parThem, function (themKey, c) {
+                const sum = c.oui + c.non + c.null;
+                totO += c.oui; totN += c.non; totR += c.null;
+                const pct = v => sum ? (v / sum * 100) : 0;
+                $box.append(
+                    '<div class="st-pres' + (sum ? '' : ' is-zero') + '">' +
+                        '<span class="st-pres__label">' + esc(thematiques[key][themKey]) + '</span>' +
+                        '<div class="st-pres__bar">' +
+                            '<span class="sw--yes" style="width:' + pct(c.oui) + '%"></span>' +
+                            '<span class="sw--no" style="width:' + pct(c.non) + '%"></span>' +
+                            '<span class="sw--nr" style="width:' + pct(c.null) + '%"></span>' +
+                        '</div>' +
+                        '<span class="st-pres__nums"><strong class="st-yes">' + c.oui + '</strong> venus · <strong class="st-no-strong">' + c.non + '</strong> absents · ' + c.null + ' n.r.</span>' +
+                    '</div>'
+                );
+            });
+            $('.js-count-' + key).text(totO);
+            if (!totO && !totN && !totR) $box.prepend('<p class="st-zero-note">Aucun rendez-vous sur la période.</p>');
+            if (key !== 'educatives') {
+                $box.append('<div class="st-pres st-pres--total"><span class="st-pres__label">Total</span><span></span><span class="st-pres__nums"><strong class="st-yes">' + totO + '</strong> venus · <strong class="st-no-strong">' + totN + '</strong> absents · ' + totR + ' n.r.</span></div>');
             }
         });
     }
-    ajaxAction();
 
-    $("#update").click(function() {
-        ajaxAction();
-    })
-
-    var $table = $('.box table'),
-        $headCells = $('.box table:first thead tr').children(),
-        headWidth;
-
-    // Get the tbody columns width array
-    headWidth = $headCells.map(function() {
-        return $(this).data('width');
-    }).get();
-
-    function updateWidth() {
-        $table.find('tbody tr').each(function(i, v) {
-            $(v).children().each(function(j, s) {
-                $(s).width(headWidth[j]);
+    function renderMissing(m) {
+        const patientUrl = "{{ path('patient_vue', {id: 0}) }}";
+        ['orientation', 'dedate', 'mode', 'spontane', 'nonassigne'].forEach(function (key) {
+            const list = (key === 'nonassigne' ? m.nonAssigne : m[key]) || [];
+            const $tb = $('#table-missing-' + key + ' tbody').empty();
+            $('#count-' + key).text(list.length).toggleClass('is-warn', list.length > 0);
+            list.forEach(function (p) {
+                let html = '<tr tabindex="0" data-href="' + patientUrl.replace('0', encodeURIComponent(p.id)) + '"><td><strong>' + esc(p.nom) + '</strong></td><td>' + esc(p.prenom) + '</td>';
+                html += key === 'nonassigne'
+                    ? '<td>' + esc(p.date) + '</td><td>' + esc(p.categorie) + '</td><td>' + esc(p.thematique) + '</td>'
+                    : '<td>' + esc(p.ddn) + '</td>';
+                $tb.append(html + '</tr>');
             });
+            if (!list.length) $tb.append(emptyRow(key === 'nonassigne' ? 5 : 3));
         });
     }
 
-    // Clic sur un patient -> ouvrir sa fiche
-    $(document).on('click', '[id^="table-missing-"] tbody tr', function() {
-        var id = $(this).data('patient-id');
-        if (id) {
-            window.open("{{ path('patient_vue', {id: 0}) }}".replace('0', id), '_blank');
-        }
+    const $showZero = $('#show-zero');
+    $showZero.prop('checked', localStorage.getItem('stat_showZero') === '1');
+    function applyZero() { $('.st-presence').toggleClass('hide-zero', !$showZero.is(':checked')); }
+    $showZero.on('change', function () { localStorage.setItem('stat_showZero', this.checked ? '1' : '0'); applyZero(); });
+    applyZero();
+
+    $(document).on('click keydown', '.st-table--click tbody tr[data-href]', function (e) {
+        if (e.type === 'keydown' && e.key !== 'Enter') return;
+        window.open($(this).data('href'), '_blank');
     });
+
+    /* ---------- Chargement ---------- */
+    function load() {
+        localStorage.setItem('stat_dateDebut', $debut.val());
+        localStorage.setItem('stat_dateFin', $fin.val());
+        syncPeriodUi();
+        $('#st-body').attr('aria-busy', 'true').addClass('is-loading');
+        $('#update').prop('disabled', true);
+        $.ajax({
+            url: "{{ path('statistiques') }}",
+            type: 'POST',
+            dataType: 'json',
+            data: { dateStart: $debut.val(), dateEnd: $fin.val() },
+            complete: function () {
+                $('#st-body').attr('aria-busy', 'false').removeClass('is-loading');
+                $('#update').prop('disabled', false);
+            },
+            success: function (res) {
+                renderReport(res.statistiques);
+                renderResume(res);
+                renderSoignants(res.soignants);
+                renderAteliers(res.moyAteliers);
+                renderPresence(res.slots);
+                renderMissing(res.patientsManquants || {});
+            }
+        });
+    }
+    load();
+})();
 </script>
 {% endblock %}
