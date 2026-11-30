@@ -6,6 +6,12 @@
 
 {% form_theme form 'form-theme.html.twig' %}
 
+{% block page_toasts %}
+    {% if form.vars.submitted and not form.vars.valid %}
+        <script type="application/json" class="js-toast-data">{{ [{type: 'danger', title: 'Formulaire non enregistré', message: 'Certains champs sont invalides : corrigez les champs signalés en rouge puis enregistrez à nouveau.'}]|json_encode|raw }}</script>
+    {% endif %}
+{% endblock %}
+
 {% block page_content %}
     <div class="wrapper">
         <div class="page-head">
@@ -65,7 +71,7 @@
             </div>
             <div class="row">
                 <div class="col-md-4">
-                    {{ form_row(form.email, {'attr': {'pattern': '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$'}}) }}
+                    {{ form_row(form.email, {'attr': {'pattern': '[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,63}', 'title': 'Adresse e-mail, ex. prenom.nom@exemple.fr'}}) }}
                 </div>
             </div>
             <div class="row">

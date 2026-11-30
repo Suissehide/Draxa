@@ -100,45 +100,198 @@ function navTop() {
 }
 
 /*
- * Messages (succès / erreur) et confirmation : composants partagés par toutes les pages.
- * Les succès s'effacent seuls ; les erreurs restent jusqu'à ce qu'on les ferme.
+ * Toasts (succès / erreur / info / avertissement) : composant partagé par toutes les pages.
+ * toast({type, message, title?, duration?, action?: {label, onClick}, id?})
+ *  - succès et infos s'effacent seuls (pause au survol ou au focus) ; erreurs et avertissements restent ;
+ *  - un même message répété n'empile pas de nouveau toast : un compteur ×2, ×3… s'affiche ;
+ *  - id : un seul toast par id (ex. bannière « session expirée »).
+ * showAlert / errorAlert / successAlert restent disponibles (mêmes signatures qu'avant).
  */
-var alert_pos = 60 + 72 * $('.alert-row .alert').length;
-setInterval(fadeOutAlert, 1000);
+var Toast = (function () {
+    var ICONS = {
+        success: 'M20 6 9 17l-5-5',
+        danger: 'M12 8v5M12 16.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+        warning: 'M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+        info: 'M12 11v5M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'
+    };
+    var TITLES = { success: null, danger: null, warning: null, info: null };
+    var DURATION = { success: 4000, info: 5000 };
+    var MAX = 4;
+    var stack = null;
 
-function fadeOutAlert() {
-    $('.alert:not(.alert-danger)').delay(2000).fadeOut(2000, function () {
-        if (alert_pos > 60) {
-            alert_pos -= 72;
+    function region() {
+        if (!stack) {
+            stack = document.getElementById('toasts');
+            if (!stack) {
+                stack = document.createElement('div');
+                stack.id = 'toasts';
+                stack.className = 'toasts';
+                document.body.appendChild(stack);
+            }
+            stack.setAttribute('aria-live', 'polite');
         }
-        $(this).remove();
-    });
-}
-
-$('body').on('click', '.closebtn', function () {
-    if (alert_pos > 60) {
-        alert_pos -= 72;
+        return stack;
     }
-    $(this).closest('.alert').remove();
-});
+
+    function svg(d) {
+        return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+    }
+
+    function close(el) {
+        if (!el || el.classList.contains('is-leaving')) return;
+        clearTimeout(el._timer);
+        el.classList.add('is-leaving');
+        el.addEventListener('transitionend', function () { el.remove(); }, { once: true });
+        setTimeout(function () { el.remove(); }, 400);
+    }
+
+    function arm(el) {
+        var duration = el._duration;
+        if (!duration) return;
+        var bar = el.querySelector('.toast__progress');
+        el._remaining = duration;
+        function start() {
+            el._started = Date.now();
+            el._timer = setTimeout(function () { close(el); }, el._remaining);
+            if (bar) {
+                bar.style.transition = 'none';
+                bar.style.transform = 'scaleX(' + (el._remaining / duration) + ')';
+                void bar.offsetWidth;
+                bar.style.transition = 'transform ' + el._remaining + 'ms linear';
+                bar.style.transform = 'scaleX(0)';
+            }
+        }
+        function pause() {
+            clearTimeout(el._timer);
+            el._remaining = Math.max(800, el._remaining - (Date.now() - el._started));
+            if (bar) {
+                var scale = getComputedStyle(bar).transform;
+                bar.style.transition = 'none';
+                bar.style.transform = scale === 'none' ? '' : scale;
+            }
+        }
+        el.addEventListener('mouseenter', pause);
+        el.addEventListener('mouseleave', start);
+        el.addEventListener('focusin', pause);
+        el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) start(); });
+        start();
+    }
+
+    function show(opts) {
+        if (typeof opts === 'string') opts = { message: opts };
+        var type = ICONS[opts.type] ? opts.type : 'info';
+        var message = opts.message == null ? '' : String(opts.message);
+        var title = opts.title !== undefined ? opts.title : TITLES[type];
+        var duration = opts.duration !== undefined ? opts.duration : (DURATION[type] || 0);
+        var root = region();
+        var key = opts.id || (type + '|' + (title || '') + '|' + message);
+
+        // Déjà affiché : on le remet en avant au lieu d'empiler.
+        var existing = null;
+        for (var i = 0; i < root.children.length; i++) {
+            if (root.children[i]._key === key && !root.children[i].classList.contains('is-leaving')) existing = root.children[i];
+        }
+        if (existing) {
+            if (!opts.id) {
+                existing._count = (existing._count || 1) + 1;
+                var count = existing.querySelector('.toast__count');
+                count.textContent = '×' + existing._count;
+                count.hidden = false;
+            }
+            existing.classList.remove('is-bump');
+            void existing.offsetWidth;
+            existing.classList.add('is-bump');
+            if (existing._duration) { clearTimeout(existing._timer); arm(existing); }
+            return existing;
+        }
+
+        var el = document.createElement('div');
+        el.className = 'toast toast--' + type;
+        el.setAttribute('role', type === 'danger' || type === 'warning' ? 'alert' : 'status');
+        el._key = key;
+        el._duration = duration;
+        el.innerHTML =
+            '<span class="toast__icon">' + svg(ICONS[type]) + '</span>' +
+            '<div class="toast__body">' +
+                (title ? '<p class="toast__title"></p>' : '') +
+                '<p class="toast__message"></p>' +
+                '<div class="toast__actions" hidden></div>' +
+            '</div>' +
+            '<span class="toast__count" hidden></span>' +
+            '<button type="button" class="toast__close" aria-label="Fermer la notification">' + svg('M6 6l12 12M18 6 6 18') + '</button>' +
+            (duration ? '<span class="toast__progress" aria-hidden="true"></span>' : '');
+        if (title) el.querySelector('.toast__title').textContent = title;
+        el.querySelector('.toast__message').textContent = message;
+        if (opts.action) {
+            var actions = el.querySelector('.toast__actions');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'toast__action';
+            btn.textContent = opts.action.label;
+            btn.addEventListener('click', function () { opts.action.onClick(); if (opts.action.close !== false) close(el); });
+            actions.appendChild(btn);
+            actions.hidden = false;
+        }
+        el.querySelector('.toast__close').addEventListener('click', function () { close(el); });
+
+        root.appendChild(el);
+        // Au-delà de MAX, on retire d'abord les plus anciens qui s'effacent d'eux-mêmes.
+        var alive = Array.prototype.filter.call(root.children, function (t) { return !t.classList.contains('is-leaving'); });
+        for (var j = 0; alive.length > MAX && j < alive.length; j++) {
+            if (alive[j] !== el && alive[j]._duration) { close(alive[j]); alive.splice(j, 1); j--; }
+        }
+        requestAnimationFrame(function () { el.classList.add('is-visible'); });
+        arm(el);
+        return el;
+    }
+
+    // Échap ferme la notification la plus récente quand le focus est dans la pile.
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && stack && stack.contains(document.activeElement)) {
+            close(document.activeElement.closest('.toast'));
+        }
+    });
+
+    return { show: show, close: close };
+})();
+
+function toast(opts) { return Toast.show(opts); }
 
 function showAlert(type, message) {
-    var alert = $('<div class="row alert text-center box-shadow" role="alert"></div>')
-        .addClass('alert-' + type)
-        .css('top', alert_pos + 'px')
-        .append('<button type="button" class="closebtn" aria-label="Fermer le message">&times;</button>')
-        .append(document.createTextNode(message));
-    $('body').prepend(alert);
-    alert_pos += 72;
+    return Toast.show({ type: type, message: message });
 }
 
 function errorAlert(message) {
-    showAlert('danger', message || 'L\'action n\'a pas pu être effectuée. Rechargez la page et réessayez.');
+    return Toast.show({ type: 'danger', message: message || 'L\'action n\'a pas pu être effectuée. Rechargez la page et réessayez.' });
 }
 
 function successAlert(message) {
-    showAlert('success', message);
+    return Toast.show({ type: 'success', message: message });
 }
+
+// Toast à afficher après un rechargement de page (ex. semaine ajoutée puis page rechargée).
+function toastAfterReload(type, message) {
+    try { sessionStorage.setItem('pendingToast', JSON.stringify({ type: type, message: message })); } catch (e) { /* stockage indisponible */ }
+}
+(function () {
+    try {
+        var pending = sessionStorage.getItem('pendingToast');
+        if (pending) {
+            sessionStorage.removeItem('pendingToast');
+            Toast.show(JSON.parse(pending));
+        }
+    } catch (e) { /* stockage indisponible */ }
+})();
+
+// Messages flash du serveur (après une redirection) : rendus dans base.html.twig.
+// Une page peut aussi en ajouter : <script type="application/json" class="js-toast-data">[{type, message}]</script>
+document.querySelectorAll('script.js-toast-data').forEach(function (data) {
+    try {
+        JSON.parse(data.textContent).forEach(function (f) {
+            Toast.show({ type: f.type === 'error' ? 'danger' : f.type, message: f.message, title: f.title });
+        });
+    } catch (e) { /* message mal formé : ignoré */ }
+});
 
 /*
  * Modale de confirmation commune (markup dans layout.html.twig) : jamais de confirm() natif.
@@ -251,15 +404,13 @@ function isInExistingWeek(list, date) {
  * ou d'une ancienne session (403, jeton CSRF) : sans ce message, les listes restent vides sans explication.
  */
 function showReloadBanner(message) {
-    if (document.getElementById('reload-banner')) {
-        return;
-    }
-    var banner = $('<div id="reload-banner" class="reload-banner" role="alert"></div>');
-    banner.append($('<span></span>').text(message));
-    banner.append($('<button type="button" class="btn btn-default btn-sm">Recharger la page</button>').on('click', function () {
-        window.location.reload();
-    }));
-    $('body').append(banner);
+    Toast.show({
+        id: 'reload',
+        type: 'warning',
+        title: 'Page à recharger',
+        message: message,
+        action: { label: 'Recharger la page', onClick: function () { window.location.reload(); }, close: false }
+    });
 }
 
 $(document).ajaxError(function (event, xhr, settings) {

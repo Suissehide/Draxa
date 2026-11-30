@@ -198,6 +198,7 @@ class PatientController extends AbstractController
 
             $this->em->persist($patient);
             $this->em->flush();
+            $this->addFlash('success', sprintf('Patient %s créé.', $this->patientLabel($patient)));
 
             return $this->redirectToRoute('patient_vue', ['id' => $patient->getId()]);
         }
@@ -219,6 +220,7 @@ class PatientController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             if ($form->get('validation')->isClicked()) {
                 $this->em->flush();
+                $this->addFlash('success', sprintf('Fiche de %s enregistrée.', $this->patientLabel($patient)));
             }
 
             return $this->redirectToRoute('patient_list');
@@ -252,6 +254,7 @@ class PatientController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             if ($form->get('validation')->isClicked()) {
                 $this->em->flush();
+                $this->addFlash('success', 'Diagnostic éducatif enregistré.');
             }
 
             return $this->redirectToRoute('patient_vue_diagnostic', ['id' => $id]);
@@ -340,11 +343,20 @@ class PatientController extends AbstractController
     {
         $patient = $this->findPatient($id);
         if ($this->isCsrfTokenValid('delete' . $patient->getId(), $request->request->get('_token'))) {
+            $label = $this->patientLabel($patient);
             $this->em->remove($patient);
             $this->em->flush();
+            $this->addFlash('success', sprintf('Patient %s supprimé.', $label));
+        } else {
+            $this->addFlash('error', 'Le patient n\'a pas été supprimé : la page a expiré. Rechargez-la et réessayez.');
         }
 
         return $this->redirectToRoute('patient_list');
+    }
+
+    private function patientLabel(Patient $patient): string
+    {
+        return trim(($patient->getPrenom() ?? '') . ' ' . mb_strtoupper($patient->getNom() ?? '')) ?: 'sans nom';
     }
 
     private function findPatient(int $id): Patient
