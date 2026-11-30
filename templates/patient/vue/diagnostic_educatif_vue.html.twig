@@ -245,18 +245,33 @@
         /*
         * COPY
         **********************************************************************/
-        $('#copy').click(function () {
-            let $temp = $("<div>");
-            $("body").append($temp);
-            $temp.attr("contenteditable", true)
-                .html($(".content").html()).select()
-                .on("focus", function () {
-                    document.execCommand('selectAll', false, null);
-                })
-                .focus();
-            document.execCommand("copy");
-            $temp.remove();
-            successAlert('Synthèse copiée.');
+        $('#copy').on('click', function () {
+            const html = $('.content').html();
+            const text = $('.content')[0].innerText;
+            const done = function () { successAlert('Synthèse copiée dans le presse-papiers.'); };
+            const fail = function () { errorAlert('La synthèse n\'a pas pu être copiée. Sélectionnez le texte et copiez-le manuellement (Ctrl+C).'); };
+            if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+                navigator.clipboard.write([new ClipboardItem({
+                    'text/html': new Blob([html], { type: 'text/html' }),
+                    'text/plain': new Blob([text], { type: 'text/plain' })
+                })]).then(done, legacyCopy);
+            } else {
+                legacyCopy();
+            }
+            // Repli (http, anciens navigateurs) : copie via une zone hors écran, sans toucher à la page.
+            function legacyCopy() {
+                const $temp = $('<div contenteditable="true" class="sr-copy"></div>').html(html).appendTo('body');
+                const range = document.createRange();
+                range.selectNodeContents($temp[0]);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+                sel.removeAllRanges();
+                $temp.remove();
+                ok ? done() : fail();
+            }
         });
     </script>
 

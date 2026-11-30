@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\Soignant;
-use App\Form\SoignantType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,11 +20,22 @@ class SoignantController extends AbstractController
     #[Route(path: '/', name: 'soignant', methods: 'GET')]
     public function index(): Response
     {
+        $soignants = $this->em->getRepository(Soignant::class)->findAll();
+        $actifs = array_values(array_filter($soignants, fn (Soignant $s) => (bool) $s->getStatus()));
+        $inactifs = array_values(array_filter($soignants, fn (Soignant $s) => !$s->getStatus()));
+        usort($actifs, fn (Soignant $a, Soignant $b) => [(int) $a->getPriority(), $a->getId()] <=> [(int) $b->getPriority(), $b->getId()]);
+        usort($inactifs, fn (Soignant $a, Soignant $b) => strcasecmp($a->getNom() . ' ' . $a->getPrenom(), $b->getNom() . ' ' . $b->getPrenom()));
+
+        // Nombre de créneaux par soignant (une seule requête).
+        $rows = $this->em->createQuery('SELECT IDENTITY(s.soignant) AS id, COUNT(s.id) AS n FROM App\Entity\Slot s WHERE s.soignant IS NOT NULL GROUP BY s.soignant')->getArrayResult();
+        $slotCounts = array_column($rows, 'n', 'id');
+
         return $this->render('soignant/index.html.twig', [
             'title' => 'Soignants',
             'controller_name' => 'SoignantController',
-            'soignants' => $this->em->getRepository(Soignant::class)->findAll(),
-            'soignantForm' => $this->createForm(SoignantType::class, new Soignant())->createView(),
+            'actifs' => $actifs,
+            'inactifs' => $inactifs,
+            'slotCounts' => $slotCounts,
         ]);
     }
 
@@ -35,18 +45,67 @@ class SoignantController extends AbstractController
         if (!$request->isXmlHttpRequest()) {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
+        $nom = trim((string) $request->get('nom'));
+        $prenom = trim((string) $request->get('prenom'));
+        if ($nom === '' || $prenom === '') {
+            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+        }
 
         $soignant = (new Soignant())
-            ->setNom($request->get('nom'))
-            ->setPrenom($request->get('prenom'))
-            ->setStatus(true);
+            ->setNom($nom)
+            ->setPrenom($prenom)
+            ->setStatus(true)
+            ->setPriority($this->em->getRepository(Soignant::class)->getPriorityMax() + 1);
         $this->em->persist($soignant);
         $this->em->flush();
 
         return new JsonResponse($soignant->getId());
     }
 
-    #[Route(path: '/{id}', name: 'soignant_delete', methods: 'DELETE')]
+    #[Route(path: '/{id}/edit', name: 'soignant_edit', methods: 'POST', requirements: ['id' => '\d+'])]
+    public function edit(Request $request, int $id): Response
+    {
+        if (!$request->isXmlHttpRequest()) {
+            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+        }
+        $soignant = $this->em->getRepository(Soignant::class)->find($id);
+        $nom = trim((string) $request->get('nom'));
+        $prenom = trim((string) $request->get('prenom'));
+        if (!$soignant) {
+            return new JsonResponse(false, Response::HTTP_NOT_FOUND);
+        }
+        if ($nom === '' || $prenom === '') {
+            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+        }
+        $soignant->setNom($nom)->setPrenom($prenom);
+        $this->em->flush();
+
+        return new JsonResponse(true);
+    }
+
+    /**
+     * Nouvel ordre complet des soignants actifs (ids dans l'ordre d'affichage).
+     */
+    #[Route(path: '/priority', name: 'soignant_priority', methods: 'POST')]
+    public function priority(Request $request): Response
+    {
+        if (!$request->isXmlHttpRequest()) {
+            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+        }
+        $repository = $this->em->getRepository(Soignant::class);
+        $rank = 0;
+        foreach ((array) $request->get('soignants') as $soignantId) {
+            $soignant = $repository->find((int) $soignantId);
+            if ($soignant && $soignant->getStatus()) {
+                $soignant->setPriority(++$rank);
+            }
+        }
+        $this->em->flush();
+
+        return new JsonResponse(true);
+    }
+
+    #[Route(path: '/{id}', name: 'soignant_delete', methods: 'DELETE', requirements: ['id' => '\d+'])]
     public function delete(Request $request, int $id): Response
     {
         if (!$request->isXmlHttpRequest()) {
